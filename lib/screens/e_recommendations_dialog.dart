@@ -105,14 +105,11 @@ class _RecommendationsDialogState extends State<RecommendationsDialog> {
                       '세계 검색 · Open-Meteo / GeoNames (CC BY 4.0)',
                       style: TextStyle(fontSize: 12),
                     ),
-                  Text(
-                    state.query.isEmpty
-                        ? '추천 여행지 ${results.length}곳'
-                        : state.loading
-                        ? '세계 검색 중…'
-                        : '검색 결과 ${results.length}개',
-                    key: const ValueKey('destination-count'),
-                  ),
+                  if (state.query.isNotEmpty)
+                    Text(
+                      state.loading ? '세계 검색 중…' : '검색 결과 ${results.length}개',
+                      key: const ValueKey('destination-count'),
+                    ),
                 ],
               ),
             ),

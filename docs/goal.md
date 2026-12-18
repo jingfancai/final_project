@@ -9,7 +9,7 @@
 
 기말에는 연결 화면 5개 이상과 실제 동작 화면 3개 이상을 확인한다. 화면 전환, 비동기 HTTP, Provider, 폼 검증 등 수업 기술의 적용 위치와 검증 결과를 정리한다.
 
-## 1단계 구조
+## 2단계 시스템 구조
 
 ```mermaid
 flowchart LR
@@ -17,30 +17,54 @@ flowchart LR
   A --> C[기록 모아보기]
   C --> B
   A --> E[여행지 추천]
-  E --> S[Provider / DestinationSearch]
+  E --> S[Provider · DestinationSearch]
   S --> D[기본 여행지 JSON]
   S --> G[Open-Meteo Geocoding]
   A --> J[읽기 전용 json-server]
   B --> J
   E --> T[여행 편집기]
   T --> A
+  T --> P[PlaceInfo · 선택 좌표]
+  B --> P
+  P --> M[VisitedPlacesMap]
+  C --> M
+  M --> F[Provider · TileFactory]
+  F --> O[flutter_map · OpenStreetMap]
+  M --> L[기본 세계 지도]
+  P --> W[WeatherCard · FutureBuilder]
+  W --> V[Provider · WeatherService]
+  V --> H[Open-Meteo Forecast]
 ```
 
-## 검색 데이터 흐름
+## 검색부터 여행 추가까지
 
 ```mermaid
 sequenceDiagram
-  participant E as 추천 창
+  participant U as 사용자
   participant S as 검색 상태
-  participant G as Open-Meteo
-  E->>S: 검색어와 테마
-  S-->>E: 기본 목록과 입력 안내
-  opt 전체 테마, 유효한 입력
-    S->>G: 400ms 후 GET
-    G-->>S: 검색 결과 또는 오류
-    S-->>E: 최신 요청만 반영, 실패 시 기본 목록과 재시도
+  participant G as 검색 API
+  participant T as 여행 편집기
+  participant M as 지도
+  participant W as 날씨 서비스
+  participant H as 날씨 API
+  U->>S: 도시 검색
+  S-->>U: 기본 목록
+  S->>G: 400ms 후 검색
+  G-->>S: 위치 ID, 국가, 행정구역, 좌표
+  S-->>U: 최신 결과만 표시
+  U->>T: 여행지 선택
+  par 지도
+    T->>M: 선택한 위도와 경도
+    M-->>U: 지도와 표식 또는 기본 지도
+  and 날씨
+    T->>W: 같은 위도와 경도
+    opt 진행 중인 요청과 유효한 캐시가 없을 때
+      W->>H: 현지 시각 기준 오늘과 이후 7일
+      H-->>W: 현재 날씨와 일별 예보
+    end
+    W-->>U: 현재 선택에 대한 날씨 또는 재시도
   end
-  E->>E: 선택한 위치를 편집기로 전달
+  U->>T: 날짜와 제목 확인 후 여행 추가
 ```
 
-저장하면 현재 세션의 Item에 위치가 남는다. 지도와 통계는 여행 시작일과 삭제 여부를 확인한 뒤 같은 위치 정보를 읽는다. 국가만 선택한 경우 도시 수에 포함하지 않는다.
+여행을 저장하면 세션의 Item에 위치가 남는다. 위치를 바꾸면 지도 카메라가 이동하고 날씨 카드는 새 요청만 구독한다. 여행 날짜는 현재 날씨 조회에 사용하지 않는다. 회고 지도와 통계는 여행 시작일과 삭제 여부를 확인하고 같은 도시의 여행을 묶는다. 국가만 선택하면 도시 수에 포함하지 않는다.

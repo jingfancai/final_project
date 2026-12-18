@@ -15,6 +15,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import '../api.dart';
 import '../models.dart';
+import '../place_info.dart';
 import '../trip_editor.dart';
 import '../trip_insights.dart';
 import '../travel_memory_card.dart';
@@ -140,6 +141,7 @@ class _DetailScreenState extends State<DetailScreen> {
           children: [
             _InfoTab(
               item: _item,
+              status: tripStatus(_item, widget.now()),
               title: _item.title,
               onFavorite: _saving ? null : _favorite,
               onPhotosChanged: _changePhotos,
@@ -162,6 +164,7 @@ class _DetailScreenState extends State<DetailScreen> {
 
 class _InfoTab extends StatelessWidget {
   const _InfoTab({
+    required this.status,
     required this.item,
     required this.title,
     required this.onFavorite,
@@ -177,6 +180,7 @@ class _InfoTab extends StatelessWidget {
   final Future<void> Function(List<Uint8List>) onPhotosChanged;
   final TripPhotoPicker? pickPhotos;
   final bool photosEnabled;
+  final TripStatus status;
   final Widget? plans;
   @override
   Widget build(BuildContext context) {
@@ -243,6 +247,14 @@ class _InfoTab extends StatelessWidget {
               ),
           ],
         ),
+        if (item.destinationInfo case final place? when place.hasCoordinates)
+          ExpansionTile(
+            key: const ValueKey('trip-location-info'),
+            tilePadding: EdgeInsets.zero,
+            leading: const Icon(Icons.map_outlined),
+            title: const Text('지도 · 현지 날씨'),
+            children: [PlaceInfo(place: place, status: status)],
+          ),
         if (plans != null) ...[
           const SizedBox(height: 24),
           plans!, // B-12 P03
