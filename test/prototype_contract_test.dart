@@ -2,15 +2,31 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('production API cannot issue arbitrary HTTP writes', () {
-    final source = File('lib/api.dart').readAsStringSync();
-    expect(source.replaceAll(RegExp(r'\s+'), ''), contains('_client.get('));
-    expect(source, isNot(contains('http.Request(')));
-    expect(source, isNot(contains('_client.send(')));
-    expect(RegExp(r'\b(POST|PUT|PATCH|DELETE)\b').hasMatch(source), isFalse);
+  test('trip HTTP writes stay in the API layer', () {
+    for (final file
+        in Directory('lib')
+            .listSync(recursive: true)
+            .whereType<File>()
+            .where((f) => f.path.endsWith('.dart'))) {
+      final source = file.readAsStringSync();
+      if (file.path == 'lib/api.dart') {
+        for (final verb in ['get', 'post', 'put', 'delete']) {
+          expect(
+            source.replaceAll(RegExp(r'\s+'), ''),
+            contains('_client.$verb('),
+          );
+        }
+      } else {
+        expect(
+          source,
+          isNot(contains('package:http/http.dart')),
+          reason: file.path,
+        );
+      }
+    }
   });
   test(
-    'production screens do not implement persistent mutations or extra profile route',
+    'production uses Provider without extra storage frameworks or profile route',
     () {
       expect(File('lib/screens/d_profile_screen.dart').existsSync(), isFalse);
       final source = Directory('lib')
@@ -19,12 +35,7 @@ void main() {
           .where((file) => file.path.endsWith('.dart'))
           .map((file) => file.readAsStringSync())
           .join('\n');
-      expect(
-        RegExp(
-          r'\b(createItem|updateItem|ItemSaver|ProfileScreen)\b',
-        ).hasMatch(source),
-        isFalse,
-      );
+      expect(RegExp(r'\b(ProfileScreen)\b').hasMatch(source), isFalse);
       expect(
         RegExp(
           r'package:(flutter_riverpod|flutter_bloc|shared_preferences|sqflite|hive|firebase_auth)/',
@@ -33,10 +44,6 @@ void main() {
       );
       expect(source, contains('package:provider/provider.dart'));
       expect(source, contains('// STATE:'));
-      expect(
-        RegExp(r'\.(post|put|patch|delete|send)\s*\(').hasMatch(source),
-        isFalse,
-      );
       expect(
         RegExp(
           r'\b(writeAsString|writeAsBytes|openWrite)\s*\(',
@@ -51,7 +58,7 @@ void main() {
       final guide = File('docs/디자인가이드.md').readAsStringSync();
       expect(guide, isNot(contains('TODO')));
       expect(guide, isNot(contains('영구 저장 금지 규칙은 이 요청')));
-      for (final marker in ['A-12', 'B-8', 'C-5', 'P01', 'P10', 'GET 전용']) {
+      for (final marker in ['A-12', 'B-8', 'C-5', 'P01', 'P10', 'TripStore']) {
         expect(guide, contains(marker));
       }
     },

@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'api.dart';
+import 'trip_store.dart';
 import 'interactive_map.dart';
 import 'screens/a_list_screen.dart';
 import 'destinations.dart';
@@ -12,6 +13,7 @@ Future<void> main() async {
   runApp(
     MultiProvider(
       providers: [
+        ChangeNotifierProvider(create: (_) => TripStore(TripApi())..reload()),
         Provider<TileFactory>.value(value: osmTiles),
         Provider<WeatherService>(
           create: (_) => WeatherService(),

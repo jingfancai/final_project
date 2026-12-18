@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import 'api.dart' show ApiException;
 import 'models.dart';
 import 'photo_picker.dart';
 import 'widgets.dart';
@@ -118,6 +119,8 @@ class _TripPhotoGalleryState extends State<TripPhotoGallery> {
           content: Text(
             error is PhotoSelectionException
                 ? error.message
+                : error is ApiException
+                ? error.message
                 : '사진을 변경하지 못했어요. 다시 시도해 주세요.',
           ),
         ),
@@ -158,7 +161,7 @@ class _TripPhotoGalleryState extends State<TripPhotoGallery> {
       if (photos.length > maxTripPhotos) {
         throw const PhotoSelectionException('여행당 사진은 최대 5장이에요.');
       }
-      // STATE: 선택한 이미지 바이트 → 현재 여행의 메모리 사진 목록, B/C에 전달.
+      // STATE: 선택한 이미지 바이트 → 여행 서버, B/C에 전달.
       await widget.onChanged(photos);
       if (mounted) _showPage(target, photos.length);
     } catch (error) {
@@ -249,7 +252,8 @@ class _TripPhotoGalleryState extends State<TripPhotoGallery> {
           const SizedBox(height: 10),
           SizedBox(
             height: 68,
-            child: ListView.separated( // B-11 P06
+            child: ListView.separated(
+              // B-11 P06
               key: const ValueKey('photo-thumbnails'),
               scrollDirection: Axis.horizontal,
               itemCount: photos.length,
@@ -260,12 +264,16 @@ class _TripPhotoGalleryState extends State<TripPhotoGallery> {
                 label: '사진 ${index + 1} 보기',
                 child: InkWell(
                   key: ValueKey('photo-thumbnail-$index'),
-                  onTap: _busy ? null : () {
-                    // STATE: 썸네일 선택 → 큰 사진과 선택 테두리 동기화.
-                    _pages.animateToPage(index,
-                      duration: const Duration(milliseconds: 220),
-                      curve: Curves.easeInOut);
-                  },
+                  onTap: _busy
+                      ? null
+                      : () {
+                          // STATE: 썸네일 선택 → 큰 사진과 선택 테두리 동기화.
+                          _pages.animateToPage(
+                            index,
+                            duration: const Duration(milliseconds: 220),
+                            curve: Curves.easeInOut,
+                          );
+                        },
                   borderRadius: BorderRadius.circular(12),
                   child: Container(
                     width: 80,
@@ -273,13 +281,18 @@ class _TripPhotoGalleryState extends State<TripPhotoGallery> {
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: _page == index ? const Color(0xFF2D7770) : const Color(0xFFDDEAE3),
+                        color: _page == index
+                            ? const Color(0xFF2D7770)
+                            : const Color(0xFFDDEAE3),
                         width: 2,
                       ),
                     ),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(8),
-                      child: tripPhotoImage(photos[index], widget.item.photoUrl),
+                      child: tripPhotoImage(
+                        photos[index],
+                        widget.item.photoUrl,
+                      ),
                     ),
                   ),
                 ),
@@ -327,7 +340,7 @@ class _TripPhotoGalleryState extends State<TripPhotoGallery> {
           ),
           if (photos.isEmpty)
             const Text(
-              '사진을 추가하면 목적지 기본 사진 대신 표시해요.',
+              '추가한 사진은 여행 서버에 저장돼요.',
               style: TextStyle(fontSize: 11, color: Color(0xFF687775)),
             ),
           if (!canPick)

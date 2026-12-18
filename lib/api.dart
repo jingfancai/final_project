@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'destinations.dart';
 import 'models.dart';
 import 'weather.dart';
+import 'trip_record.dart';
 
 const _apiBaseOverride = String.fromEnvironment('API_BASE');
 
@@ -70,10 +71,69 @@ class TripApi {
     return data;
   }
 
-  Future<List<Item>> load() async {
-    final data = await _list('items');
-    return data.map(Item.fromJson).nonNulls.toList();
+  TripRecord _record(Object? raw) {
+    try {
+      return TripRecord.decode(raw);
+    } catch (_) {
+      throw const ApiException('여행 데이터 형식이 올바르지 않아요.');
+    }
   }
+
+  Future<List<TripRecord>> records() async {
+    final rows = await _list('items');
+    final records = rows.map(_record).toList();
+    if (records.map((r) => r.item.id).toSet().length != records.length) {
+      throw const ApiException('여행 번호가 중복되었어요.');
+    }
+    return records;
+  }
+
+  Future<TripRecord> write(TripRecord record, {bool create = false}) async {
+    final id = record.item.id;
+    final deleting = record.item.deleted;
+    final uri = Uri.parse(
+      create ? '$_base/items' : '$_base/items/$id?revision=${record.revision}',
+    );
+    const headers = {'Content-Type': 'application/json; charset=utf-8'};
+    try {
+      final body = deleting ? null : utf8.encode(jsonEncode(record.encode()));
+      if (body != null && body.length > 48 * 1024 * 1024) {
+        throw const ApiException('사진 용량이 커요. 사진 크기나 수를 줄여 주세요.');
+      }
+      final response =
+          await (deleting
+                  ? _client.delete(uri)
+                  : create
+                  ? _client.post(uri, headers: headers, body: body)
+                  : _client.put(uri, headers: headers, body: body))
+              .timeout(const Duration(seconds: 20));
+      if (response.statusCode == 409) {
+        throw const ApiException('이미 저장되었거나 변경된 여행이에요. 새로고침해 주세요.');
+      }
+      if (response.statusCode != (create ? 201 : 200)) {
+        throw ApiException('여행 변경에 실패했어요 (HTTP ${response.statusCode}).');
+      }
+      final raw = _decode(response);
+      if (deleting && raw is Map && raw.isEmpty) return record;
+      if (deleting) throw const ApiException('삭제 결과를 확인할 수 없어요.');
+      final saved = _record(raw);
+      if (saved.item.id != id ||
+          saved.revision != (create ? 0 : record.revision + 1) ||
+          jsonEncode(saved.encode()) != jsonEncode(record.encode())) {
+        throw const ApiException('저장 결과가 달라요. 새로고침해 주세요.');
+      }
+      return saved;
+    } on ApiException {
+      rethrow;
+    } on Exception {
+      throw const ApiException('저장 결과를 확인하지 못했어요. 연결 후 새로고침해 주세요.');
+    }
+  }
+
+  void close() => _client.close();
+
+  Future<List<Item>> load() async =>
+      (await records()).map((r) => r.item).toList();
 
   Future<List<Note>> notes(int itemId) async => (await _list(
     'notes?itemId=$itemId',

@@ -6,8 +6,7 @@ const maxTripPhotos = 5;
 // 여행 데이터 — 구조화된 필드와 기존 subtitle 데이터를 함께 지원한다.
 // 형식이 틀린 항목은 null을 돌려준다 → 목록에서 빠질 뿐 앱이 멈추지 않는다 (Dart 3 패턴 매칭).
 //
-// Item / Note는 GET 데이터와 세션 내 여행/기록 표시 모델이다.
-// STATE: 변경은 메모리에서만 유지하며 서버·기기에 저장하지 않는다.
+// TripRecord가 사진과 계획, 여행 기록을 함께 직렬화한다.
 typedef TripChange = Future<Item> Function(Item item);
 Future<Item> previewTripChange(Item item) async => item;
 
@@ -40,7 +39,7 @@ class Item {
   final bool favorite;
   final bool deleted;
   final String review;
-  // User photos stay in memory only: never decoded from GET or included in JSON.
+  // TripRecord encodes user images separately from legacy metadata.
   final List<Uint8List> photos;
 
   String get subtitle => startDate.isNotEmpty && endDate.isNotEmpty
@@ -154,7 +153,7 @@ class Note {
   final String text;
   final String date;
   final String time;
-  // Independent single image, only in memory; never read from JSON or trip photos.
+  // A note owns one image independently of the trip gallery.
   final Uint8List? photo;
   Note copyWith({String? text, Uint8List? photo, bool clearPhoto = false}) => Note(
     id: id, itemId: itemId, text: text ?? this.text, date: date, time: time,

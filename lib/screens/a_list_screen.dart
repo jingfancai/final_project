@@ -18,7 +18,9 @@ import '../models.dart';
 import '../widgets.dart';
 import '../trip_insights.dart';
 import '../trip_editor.dart';
-import '../trip_plans.dart';
+import 'package:provider/provider.dart';
+import '../trip_store.dart';
+import '../trip_record.dart';
 import 'b_detail_screen.dart';
 import 'c_result_sheet.dart';
 import 'e_recommendations_dialog.dart';
@@ -42,9 +44,17 @@ class ListScreen extends StatefulWidget {
 }
 
 class _ListScreenState extends State<ListScreen> {
-  late Future<List<Item>> _future = _load();
-  List<Item> _items = [];
-  final Map<int, List<TravelPlan>> _plans = {};
+  late final TripStore _store;
+  late final bool _ownsStore;
+  List<Item> get _items => _store.items;
+  @override
+  void initState(){
+    super.initState();
+    final shared=context.read<TripStore?>();
+    _ownsStore=shared==null;
+    _store=shared??TripStore.preview(widget.load);
+    if(_ownsStore) _store.reload();
+  }
   final _searchController = TextEditingController();
   String _query = '';
   bool _favoritesOnly = false;
@@ -54,52 +64,20 @@ class _ListScreenState extends State<ListScreen> {
   Set<int> get _favorites =>
       _items.where((item) => item.favorite).map((item) => item.id).toSet();
 
-  Future<List<Item>> _load() async {
-    _items = (await widget.load()).where((item) => !item.deleted).toList();
-    return _items;
-  }
-
   @override
-  void dispose() {
+  void dispose(){
+    if(_ownsStore) _store.dispose();
     _searchController.dispose();
     super.dispose();
   }
 
-  void _accept(Item saved) {
-    if (!mounted) return;
-    setState(() {
-      final index = _items.indexWhere((item) => item.id == saved.id);
-      final items = [..._items];
-      if (saved.deleted) {
-        items.removeWhere((item) => item.id == saved.id);
-      } else if (index < 0) {
-        items.add(saved);
-      } else {
-        items[index] = saved;
-      }
-      _items = items;
-      _future = Future.value(_items);
-    });
-  }
+  Future<Item> _change(Item item)=>_store.save(item);
 
-  // STATE: 여행 변경 → A/B/C 세션 표시. 새로고침/재실행 시 GET 원본 복구.
-  int _nextId = -1;
-  Future<Item> _change(Item item, {bool create = false}) async {
-    if (create) {
-      while (_items.any((existing) => existing.id == _nextId)) {
-        _nextId--;
-      }
-      item = item.copyWith(id: _nextId--);
-    }
-    _accept(item);
-    return item;
-  }
-
-  Future<bool> _action(Item item) async {
+  Future<bool> _action(Item item,{TripRecord? restore}) async {
     if (_busyIds.contains(item.id)) return false;
     setState(() => _busyIds.add(item.id));
     try {
-      await _change(item);
+      await _store.save(item,create:restore!=null,restore:restore);
       return true;
     } catch (error) {
       if (mounted) {
@@ -114,7 +92,7 @@ class _ListScreenState extends State<ListScreen> {
   }
 
   Future<void> _toggleFavorite(Item item) async {
-    // STATE: 메모리 즐겨찾기 → 카드·필터·통계 갱신. 서버 저장 없음.
+    // STATE: 저장 확인 후 목록과 통계를 함께 갱신한다.
     await _action(item.copyWith(favorite: !item.favorite));
   }
 
@@ -125,7 +103,7 @@ class _ListScreenState extends State<ListScreen> {
         // A-9 P05
         title: const Text('여행 삭제'),
         content: Text(
-          '“${item.title}” 여행을 삭제할까요?\n이 화면에서만 삭제됩니다. 새로고침하면 원래 데이터로 돌아와요. 실행 취소할 수 있어요.',
+          '“${item.title}” 여행을 삭제할까요?\n계획, 기록과 사진도 함께 삭제돼요. 실행 취소할 수 있어요.',
         ),
         actions: [
           TextButton(
@@ -140,6 +118,8 @@ class _ListScreenState extends State<ListScreen> {
       ),
     );
     if (confirmed != true || !mounted) return;
+    if (_store.loading || !_items.any((row)=>row.id==item.id)) return;
+    final backup=_store.record(item.id);
     if (!await _action(item.copyWith(deleted: true)) || !mounted) return;
     setState(() => _hadDeletion = true);
     final messenger = ScaffoldMessenger.of(context);
@@ -155,14 +135,14 @@ class _ListScreenState extends State<ListScreen> {
         action: SnackBarAction(
           label: '실행 취소',
           onPressed: () async {
-            final restored = await _action(item.copyWith(deleted: false));
+            final restored = await _action(item,restore:backup);
             if (!restored && mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: const Text('복원하지 못했어요. 다시 시도해 주세요.'),
                   action: SnackBarAction(
                     label: '다시 시도',
-                    onPressed: () => _action(item.copyWith(deleted: false)),
+                    onPressed: () => _action(item,restore:backup),
                   ),
                 ),
               );
@@ -183,26 +163,27 @@ class _ListScreenState extends State<ListScreen> {
 
   void _retry() {
     ScaffoldMessenger.of(context).clearSnackBars();
-    setState(() {
-      _plans.clear();
-      _future = _load();
-    });
+    _store.reload();
   }
 
-  Future<void> _open(Item item) => Navigator.of(context).push<void>(
-    MaterialPageRoute<void>(
-      builder: (_) =>
-          DetailScreen(item: item, loadNotes: widget.loadNotes, save: _change,
-            plans: _plans, onPlansChanged: (id, plans) {
-              final trips = _items.where((trip) => trip.id == id);
-              if (trips.isEmpty || !canChangeTravelPlans(trips.first, _plans[id] ?? const [], plans, DateTime.now())) return false;
-              setState(() => _plans[id] = plans);
-              return true;
-            }),
-    ),
-  );
+  Future<void> _open(Item item) async {
+    if(_store.loading || !_items.any((row)=>row.id==item.id)) return;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => DetailScreen(
+          item: item,
+          save: _change,
+          loadNotes: _store.persistent
+              ? (id) async => _store.record(id).notes
+              : widget.loadNotes,
+          store: _store,
+        ),
+      ),
+    );
+  }
 
   Future<void> _addTrip({TripSuggestion? suggestion}) async {
+    final id=DateTime.now().microsecondsSinceEpoch;
     await showDialog<Item>(
       context: context,
       barrierDismissible: false,
@@ -211,7 +192,7 @@ class _ListScreenState extends State<ListScreen> {
         initialDestination: suggestion?.destination,
         initialPlace: suggestion?.place,
         initialTags: suggestion == null || suggestion.theme.isEmpty ? const [] : [suggestion.theme],
-        save: (item) => _change(item, create: true),
+        save: (item) => _store.save(item.copyWith(id:id), create: true),
       ),
     );
   }
@@ -222,7 +203,7 @@ class _ListScreenState extends State<ListScreen> {
   }
   Future<void> _recap() async {
     try {
-      final items = (await _future).where((item) => !item.deleted).toList();
+      final items = _items;
       if (!mounted || items.isEmpty) return;
       await showModalBottomSheet<void>(context: context, showDragHandle: true, isScrollControlled: true,
         builder: (sheetContext) => ResultSheet(items: items, onSelect: (item) {
@@ -449,7 +430,7 @@ class _ListScreenState extends State<ListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return ListenableBuilder(listenable:_store,builder: (context,_)=>Scaffold(
       body: SafeArea(
         child: CustomScrollView(
           slivers: [
@@ -489,7 +470,7 @@ class _ListScreenState extends State<ListScreen> {
                               builder: (dialogContext) => AlertDialog(
                                 title: const Text('프로필 안내'),
                                 content: const Text(
-                                  '여행 변경 사항은 현재 세션에서만 유지됩니다. 로그인·개인정보 기능은 제공하지 않습니다.',
+                                  '여행과 사진은 연결한 여행 서버에 저장돼요. 개인 정보가 담긴 사진은 올리지 마세요.',
                                 ),
                                 actions: [
                                   TextButton(
@@ -540,29 +521,32 @@ class _ListScreenState extends State<ListScreen> {
               ),
             ),
 
+            if(_store.saving || (_store.loading && _items.isNotEmpty))
+              const SliverToBoxAdapter(child: LinearProgressIndicator()),
+            if(_store.loadError!=null && _items.isNotEmpty)
+              SliverToBoxAdapter(child:TextButton(onPressed:_retry,child:const Text('새로고침 실패 · 다시 시도'))),
             SliverToBoxAdapter(
-              child: FutureBuilder<List<Item>>(
-                future: _future,
-                builder: (context, snap) {
-                  if (snap.connectionState != ConnectionState.done) {
+              child: Builder(
+                builder: (context) {
+                  if (_store.loading && _items.isEmpty) {
                     return const SizedBox(
                       height: 260,
                       child: LoadingView(label: '여행 기록을 불러오는 중…'),
                     );
                   }
 
-                  if (snap.hasError) {
+                  if (_store.loadError!=null && _items.isEmpty) {
                     return SizedBox(
                       height: 300,
                       child: ErrorView(
                         title: '여행 기록을 불러오지 못했어요.',
-                        message: '${snap.error}',
+                        message: '${_store.loadError}',
                         onRetry: _retry,
                       ),
                     );
                   }
 
-                  final items = (snap.data ?? const <Item>[])
+                  final items = _items
                       .where((item) => !item.deleted)
                       .toList();
                   final visible = selectTrips(
@@ -676,11 +660,11 @@ class _ListScreenState extends State<ListScreen> {
         ),
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => _addTrip(),
+        onPressed: _store.loading || _store.saving ? null : () => _addTrip(),
         backgroundColor: const Color(0xFF2F8179),
         child: const Icon(Icons.add, color: Colors.white),
       ),
-    );
+    ));
   }
 }
 
