@@ -1,0 +1,115 @@
+{
+  "items": [
+    {
+      "id": 1,
+      "title": "제주도, 바람을 따라",
+      "subtitle": "2026.09.12 – 09.15 · 제주특별자치도",
+      "image": "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=1000&q=85",
+      "tags": [
+        "제주도",
+        "바다",
+        "3박 4일"
+      ],
+      "destination": "제주특별자치도",
+      "countryCode": "KR",
+      "startDate": "2026-09-12",
+      "endDate": "2026-09-15",
+      "favorite": false,
+      "deleted": false
+    },
+    {
+      "id": 2,
+      "title": "서울의 작은 발견",
+      "subtitle": "2026.08.20 – 08.22 · 서울특별시",
+      "image": "https://images.unsplash.com/photo-1517154421773-0529f29ea451?w=1000&q=85",
+      "tags": [
+        "서울",
+        "카페",
+        "주말 여행"
+      ],
+      "destination": "서울특별시",
+      "countryCode": "KR",
+      "startDate": "2026-08-20",
+      "endDate": "2026-08-22",
+      "favorite": false,
+      "deleted": false
+    },
+    {
+      "id": 3,
+      "title": "자연 속으로 떠난 하루",
+      "subtitle": "2026.07.05 · 강원도",
+      "image": "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=1000&q=85",
+      "tags": [
+        "자연",
+        "산책"
+      ],
+      "destination": "강원도",
+      "countryCode": "KR",
+      "startDate": "2026-07-05",
+      "endDate": "2026-07-05",
+      "favorite": false,
+      "deleted": false
+    },
+    {
+      "id": 4,
+      "title": "도쿄에서 보낸 여름",
+      "subtitle": "2026.06.14 – 06.18 · 일본 도쿄",
+      "image": "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=1000&q=85",
+      "tags": [
+        "도쿄",
+        "일본",
+        "5일"
+      ],
+      "destination": "일본 도쿄",
+      "countryCode": "JP",
+      "startDate": "2026-06-14",
+      "endDate": "2026-06-18",
+      "favorite": false,
+      "deleted": false
+    }
+  ],
+  "notes": [
+    {
+      "id": 1,
+      "itemId": 1,
+      "text": "협재 해변에서 노을을 바라보며 하루를 마무리했다.",
+      "date": "2026-09-12"
+    },
+    {
+      "id": 2,
+      "itemId": 1,
+      "text": "작은 카페에서 커피를 마시고 해안도로를 걸었다.",
+      "date": "2026-09-13"
+    },
+    {
+      "id": 3,
+      "itemId": 1,
+      "text": "바람은 강했지만 바다 색이 정말 아름다웠다.",
+      "date": "2026-09-14"
+    },
+    {
+      "id": 4,
+      "itemId": 2,
+      "text": "익숙한 서울에서도 새로운 골목을 발견했다.",
+      "date": "2026-08-20"
+    },
+    {
+      "id": 5,
+      "itemId": 2,
+      "text": "한강을 걸으며 찍은 사진이 가장 마음에 든다.",
+      "date": "2026-08-21"
+    },
+    {
+      "id": 6,
+      "itemId": 3,
+      "text": "초록빛 풍경 속에서 천천히 걸었다.",
+      "date": "2026-07-05"
+    },
+    {
+      "id": 7,
+      "itemId": 4,
+      "text": "작은 골목과 조용한 신사를 찾아다녔다.",
+      "date": "2026-06-15"
+    }
+  ]
+}

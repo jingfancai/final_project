@@ -1,0 +1,2184 @@
+{
+  "schemaVersion": 1,
+  "defaultPhotoUrl": "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=1000&q=85",
+  "cities": [
+    {
+      "id": "tokyo",
+      "countryCode": "JP",
+      "countryName": "일본",
+      "names": {
+        "en": "Tokyo",
+        "ko": "도쿄",
+        "zh": "东京"
+      },
+      "aliases": [
+        "東京",
+        "东京都",
+        "東京都",
+        "일본 도쿄",
+        "日本东京",
+        "日本 東京",
+        "Tokyo, Japan",
+        "Japan Tokyo"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=1000&q=85",
+      "photoSource": {
+        "title": "Tokyo fixed city photograph",
+        "pageUrl": "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=1000&q=85",
+        "license": "Unsplash License",
+        "licenseUrl": "https://unsplash.com/license",
+        "verifiedOn": "2026-10-29"
+      },
+      "latitude": 35.6762,
+      "longitude": 139.6503,
+      "countryNames": {
+        "ko": "일본",
+        "en": "Japan",
+        "zh": "日本"
+      },
+      "themes": [
+        "도시",
+        "문화"
+      ],
+      "keywords": [
+        "city",
+        "urban",
+        "城市",
+        "도시 여행",
+        "culture",
+        "history",
+        "文化",
+        "历史",
+        "문화 여행"
+      ]
+    },
+    {
+      "id": "osaka",
+      "countryCode": "JP",
+      "countryName": "일본",
+      "names": {
+        "en": "Osaka",
+        "ko": "오사카",
+        "zh": "大阪"
+      },
+      "aliases": [
+        "일본 오사카",
+        "日本大阪",
+        "Osaka, Japan"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1590559899731-a382839e5549?w=1000&q=85",
+      "photoSource": {
+        "title": "Osaka fixed city photograph",
+        "pageUrl": "https://images.unsplash.com/photo-1590559899731-a382839e5549?w=1000&q=85",
+        "license": "Unsplash License",
+        "licenseUrl": "https://unsplash.com/license",
+        "verifiedOn": "2026-10-29"
+      },
+      "latitude": 34.6937,
+      "longitude": 135.5023,
+      "countryNames": {
+        "ko": "일본",
+        "en": "Japan",
+        "zh": "日本"
+      },
+      "themes": [
+        "도시",
+        "문화"
+      ],
+      "keywords": [
+        "city",
+        "urban",
+        "城市",
+        "도시 여행",
+        "culture",
+        "history",
+        "文化",
+        "历史",
+        "문화 여행"
+      ]
+    },
+    {
+      "id": "kyoto",
+      "countryCode": "JP",
+      "countryName": "일본",
+      "names": {
+        "en": "Kyoto",
+        "ko": "교토",
+        "zh": "京都"
+      },
+      "aliases": [
+        "일본 교토",
+        "日本京都",
+        "Kyoto, Japan"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=1000&q=85",
+      "photoSource": {
+        "title": "Kyoto fixed city photograph",
+        "pageUrl": "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=1000&q=85",
+        "license": "Unsplash License",
+        "licenseUrl": "https://unsplash.com/license",
+        "verifiedOn": "2026-10-29"
+      },
+      "latitude": 35.0116,
+      "longitude": 135.7681,
+      "countryNames": {
+        "ko": "일본",
+        "en": "Japan",
+        "zh": "日本"
+      },
+      "themes": [
+        "도시",
+        "문화"
+      ],
+      "keywords": [
+        "city",
+        "urban",
+        "城市",
+        "도시 여행",
+        "culture",
+        "history",
+        "文化",
+        "历史",
+        "문화 여행"
+      ]
+    },
+    {
+      "id": "seoul",
+      "countryCode": "KR",
+      "countryName": "대한민국",
+      "names": {
+        "en": "Seoul",
+        "ko": "서울",
+        "zh": "首尔"
+      },
+      "aliases": [
+        "서울특별시",
+        "首爾",
+        "대한민국 서울",
+        "한국 서울",
+        "韩国首尔",
+        "Seoul, South Korea"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1517154421773-0529f29ea451?w=1000&q=85",
+      "photoSource": {
+        "title": "Seoul fixed city photograph",
+        "pageUrl": "https://images.unsplash.com/photo-1517154421773-0529f29ea451?w=1000&q=85",
+        "license": "Unsplash License",
+        "licenseUrl": "https://unsplash.com/license",
+        "verifiedOn": "2026-10-29"
+      },
+      "latitude": 37.5665,
+      "longitude": 126.978,
+      "countryNames": {
+        "ko": "대한민국",
+        "en": "South Korea",
+        "zh": "韩国"
+      },
+      "themes": [
+        "도시",
+        "문화"
+      ],
+      "keywords": [
+        "city",
+        "urban",
+        "城市",
+        "도시 여행",
+        "culture",
+        "history",
+        "文化",
+        "历史",
+        "문화 여행",
+        "Korea",
+        "韓國",
+        "한국"
+      ]
+    },
+    {
+      "id": "busan",
+      "countryCode": "KR",
+      "countryName": "대한민국",
+      "names": {
+        "en": "Busan",
+        "ko": "부산",
+        "zh": "釜山"
+      },
+      "aliases": [
+        "부산광역시",
+        "한국 부산",
+        "Busan, South Korea"
+      ],
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Busan_beach.jpg/960px-Busan_beach.jpg",
+      "photoSource": {
+        "title": "Busan beach.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Busan_beach.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "verifiedOn": "2026-10-29",
+        "author": "Syced"
+      },
+      "latitude": 35.1796,
+      "longitude": 129.0756,
+      "countryNames": {
+        "ko": "대한민국",
+        "en": "South Korea",
+        "zh": "韩国"
+      },
+      "themes": [
+        "도시",
+        "자연"
+      ],
+      "keywords": [
+        "city",
+        "urban",
+        "城市",
+        "도시 여행",
+        "nature",
+        "scenery",
+        "自然",
+        "风景",
+        "자연 여행",
+        "Korea",
+        "韓國",
+        "한국"
+      ]
+    },
+    {
+      "id": "paris",
+      "countryCode": "FR",
+      "countryName": "프랑스",
+      "names": {
+        "en": "Paris",
+        "ko": "파리",
+        "zh": "巴黎"
+      },
+      "aliases": [
+        "프랑스 파리",
+        "法国巴黎",
+        "法國巴黎",
+        "Paris, France"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=1000&q=85",
+      "photoSource": {
+        "title": "Paris fixed city photograph",
+        "pageUrl": "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=1000&q=85",
+        "license": "Unsplash License",
+        "licenseUrl": "https://unsplash.com/license",
+        "verifiedOn": "2026-10-29"
+      },
+      "latitude": 48.8566,
+      "longitude": 2.3522,
+      "countryNames": {
+        "ko": "프랑스",
+        "en": "France",
+        "zh": "法国"
+      },
+      "themes": [
+        "도시",
+        "문화"
+      ],
+      "keywords": [
+        "city",
+        "urban",
+        "城市",
+        "도시 여행",
+        "culture",
+        "history",
+        "文化",
+        "历史",
+        "문화 여행"
+      ]
+    },
+    {
+      "id": "lyon",
+      "countryCode": "FR",
+      "countryName": "프랑스",
+      "names": {
+        "en": "Lyon",
+        "ko": "리옹",
+        "zh": "里昂"
+      },
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Lyon_1er_-_Place_Bellevue_-_Vue_sur_le_quartier_de_La_Part-Dieu_et_les_Alpes.jpg/960px-Lyon_1er_-_Place_Bellevue_-_Vue_sur_le_quartier_de_La_Part-Dieu_et_les_Alpes.jpg",
+      "photoSource": {
+        "title": "Lyon 1er - Place Bellevue - Vue sur le quartier de La Part-Dieu et les Alpes.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Lyon_1er_-_Place_Bellevue_-_Vue_sur_le_quartier_de_La_Part-Dieu_et_les_Alpes.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "verifiedOn": "2026-10-29",
+        "author": "Romainbehar"
+      },
+      "latitude": 45.764,
+      "longitude": 4.8357,
+      "countryNames": {
+        "ko": "프랑스",
+        "en": "France",
+        "zh": "法国"
+      },
+      "themes": [
+        "도시",
+        "문화"
+      ],
+      "keywords": [
+        "city",
+        "urban",
+        "城市",
+        "도시 여행",
+        "culture",
+        "history",
+        "文化",
+        "历史",
+        "문화 여행"
+      ]
+    },
+    {
+      "id": "london",
+      "countryCode": "GB",
+      "countryName": "영국",
+      "names": {
+        "en": "London",
+        "ko": "런던",
+        "zh": "伦敦"
+      },
+      "aliases": [
+        "倫敦",
+        "영국 런던",
+        "英国伦敦",
+        "London, UK"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=1000&q=85",
+      "photoSource": {
+        "title": "London fixed city photograph",
+        "pageUrl": "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=1000&q=85",
+        "license": "Unsplash License",
+        "licenseUrl": "https://unsplash.com/license",
+        "verifiedOn": "2026-10-29"
+      },
+      "latitude": 51.5074,
+      "longitude": -0.1278,
+      "countryNames": {
+        "ko": "영국",
+        "en": "United Kingdom",
+        "zh": "英国"
+      },
+      "themes": [
+        "도시",
+        "문화"
+      ],
+      "keywords": [
+        "city",
+        "urban",
+        "城市",
+        "도시 여행",
+        "culture",
+        "history",
+        "文化",
+        "历史",
+        "문화 여행",
+        "UK",
+        "Britain"
+      ]
+    },
+    {
+      "id": "new-york",
+      "countryCode": "US",
+      "countryName": "미국",
+      "names": {
+        "en": "New York",
+        "ko": "뉴욕",
+        "zh": "纽约"
+      },
+      "aliases": [
+        "New York City",
+        "NYC",
+        "紐約",
+        "미국 뉴욕",
+        "美国纽约"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=1000&q=85",
+      "photoSource": {
+        "title": "New York fixed city photograph",
+        "pageUrl": "https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=1000&q=85",
+        "license": "Unsplash License",
+        "licenseUrl": "https://unsplash.com/license",
+        "verifiedOn": "2026-10-29"
+      },
+      "latitude": 40.7128,
+      "longitude": -74.006,
+      "countryNames": {
+        "ko": "미국",
+        "en": "United States",
+        "zh": "美国"
+      },
+      "themes": [
+        "도시"
+      ],
+      "keywords": [
+        "city",
+        "urban",
+        "城市",
+        "도시 여행",
+        "USA",
+        "America"
+      ]
+    },
+    {
+      "id": "los-angeles",
+      "countryCode": "US",
+      "countryName": "미국",
+      "names": {
+        "en": "Los Angeles",
+        "ko": "로스앤젤레스",
+        "zh": "洛杉矶"
+      },
+      "aliases": [
+        "洛杉磯"
+      ],
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Los_Angeles_Skyline%3B_August_30%2C_2022.jpg/960px-Los_Angeles_Skyline%3B_August_30%2C_2022.jpg",
+      "photoSource": {
+        "title": "Los Angeles Skyline; August 30, 2022.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Los_Angeles_Skyline;_August_30,_2022.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "verifiedOn": "2026-10-29",
+        "author": "ItzAPotato2009"
+      },
+      "latitude": 34.0522,
+      "longitude": -118.2437,
+      "countryNames": {
+        "ko": "미국",
+        "en": "United States",
+        "zh": "美国"
+      },
+      "themes": [
+        "도시"
+      ],
+      "keywords": [
+        "city",
+        "urban",
+        "城市",
+        "도시 여행",
+        "USA",
+        "America"
+      ]
+    },
+    {
+      "id": "beijing",
+      "countryCode": "CN",
+      "countryName": "중국",
+      "names": {
+        "en": "Beijing",
+        "ko": "베이징",
+        "zh": "北京"
+      },
+      "aliases": [
+        "중국 베이징",
+        "中国北京"
+      ],
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/The_Birds%27_Nest%2C_Beijing%2C_Jan_1_2023.jpg/960px-The_Birds%27_Nest%2C_Beijing%2C_Jan_1_2023.jpg",
+      "photoSource": {
+        "title": "The Birds' Nest, Beijing, Jan 1 2023.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:The_Birds%27_Nest,_Beijing,_Jan_1_2023.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "verifiedOn": "2026-10-29",
+        "author": "P. K. Koo"
+      },
+      "latitude": 39.9042,
+      "longitude": 116.4074,
+      "countryNames": {
+        "ko": "중국",
+        "en": "China",
+        "zh": "中国"
+      },
+      "themes": [
+        "도시",
+        "문화"
+      ],
+      "keywords": [
+        "city",
+        "urban",
+        "城市",
+        "도시 여행",
+        "culture",
+        "history",
+        "文化",
+        "历史",
+        "문화 여행"
+      ]
+    },
+    {
+      "id": "shanghai",
+      "countryCode": "CN",
+      "countryName": "중국",
+      "names": {
+        "en": "Shanghai",
+        "ko": "상하이",
+        "zh": "上海"
+      },
+      "aliases": [
+        "중국 상하이",
+        "中国上海"
+      ],
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Shanghai_skyline_waterfront_pudong_5166168_69_70.jpg/960px-Shanghai_skyline_waterfront_pudong_5166168_69_70.jpg",
+      "photoSource": {
+        "title": "Shanghai skyline waterfront pudong 5166168 69 70.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Shanghai_skyline_waterfront_pudong_5166168_69_70.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "verifiedOn": "2026-10-29",
+        "author": "Ermell"
+      },
+      "latitude": 31.2304,
+      "longitude": 121.4737,
+      "countryNames": {
+        "ko": "중국",
+        "en": "China",
+        "zh": "中国"
+      },
+      "themes": [
+        "도시",
+        "문화"
+      ],
+      "keywords": [
+        "city",
+        "urban",
+        "城市",
+        "도시 여행",
+        "culture",
+        "history",
+        "文化",
+        "历史",
+        "문화 여행"
+      ]
+    },
+    {
+      "id": "singapore",
+      "countryCode": "SG",
+      "countryName": "싱가포르",
+      "names": {
+        "en": "Singapore",
+        "ko": "싱가포르",
+        "zh": "新加坡"
+      },
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Skyline_of_Singapore_Central_Business_District_20250903.jpg/960px-Skyline_of_Singapore_Central_Business_District_20250903.jpg",
+      "photoSource": {
+        "title": "Skyline of Singapore Central Business District 20250903.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Skyline_of_Singapore_Central_Business_District_20250903.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "verifiedOn": "2026-10-29",
+        "author": "DvTor8303"
+      },
+      "latitude": 1.3521,
+      "longitude": 103.8198,
+      "countryNames": {
+        "ko": "싱가포르",
+        "en": "Singapore",
+        "zh": "新加坡"
+      },
+      "themes": [
+        "도시"
+      ],
+      "keywords": [
+        "city",
+        "urban",
+        "城市",
+        "도시 여행"
+      ]
+    },
+    {
+      "id": "bangkok",
+      "countryCode": "TH",
+      "countryName": "태국",
+      "names": {
+        "en": "Bangkok",
+        "ko": "방콕",
+        "zh": "曼谷"
+      },
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/A_Bangkok_Skyline._%2828200943426%29.jpg/960px-A_Bangkok_Skyline._%2828200943426%29.jpg",
+      "photoSource": {
+        "title": "A Bangkok Skyline. (28200943426).jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:A_Bangkok_Skyline._(28200943426).jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "verifiedOn": "2026-10-29",
+        "author": "Bernard Spragg. NZ from Christchurch, New Zealand"
+      },
+      "latitude": 13.7563,
+      "longitude": 100.5018,
+      "countryNames": {
+        "ko": "태국",
+        "en": "Thailand",
+        "zh": "泰国"
+      },
+      "themes": [
+        "도시"
+      ],
+      "keywords": [
+        "city",
+        "urban",
+        "城市",
+        "도시 여행"
+      ]
+    },
+    {
+      "id": "hanoi",
+      "countryCode": "VN",
+      "countryName": "베트남",
+      "names": {
+        "en": "Hanoi",
+        "ko": "하노이",
+        "zh": "河内"
+      },
+      "aliases": [
+        "河內"
+      ],
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/August_2003_Hanoi_2.jpg/960px-August_2003_Hanoi_2.jpg",
+      "photoSource": {
+        "title": "August 2003 Hanoi 2.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:August_2003_Hanoi_2.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "verifiedOn": "2026-10-29",
+        "author": "Syced"
+      },
+      "latitude": 21.0278,
+      "longitude": 105.8342,
+      "countryNames": {
+        "ko": "베트남",
+        "en": "Vietnam",
+        "zh": "越南"
+      },
+      "themes": [
+        "도시",
+        "문화"
+      ],
+      "keywords": [
+        "city",
+        "urban",
+        "城市",
+        "도시 여행",
+        "culture",
+        "history",
+        "文化",
+        "历史",
+        "문화 여행"
+      ]
+    },
+    {
+      "id": "da-nang",
+      "countryCode": "VN",
+      "countryName": "베트남",
+      "names": {
+        "en": "Da Nang",
+        "ko": "다낭",
+        "zh": "岘港"
+      },
+      "aliases": [
+        "Danang",
+        "峴港"
+      ],
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Da_Nang%2C_Vietnam.jpg/960px-Da_Nang%2C_Vietnam.jpg",
+      "photoSource": {
+        "title": "Da Nang, Vietnam.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Da_Nang,_Vietnam.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "verifiedOn": "2026-10-29",
+        "author": "Quangpraha"
+      },
+      "latitude": 16.0544,
+      "longitude": 108.2022,
+      "countryNames": {
+        "ko": "베트남",
+        "en": "Vietnam",
+        "zh": "越南"
+      },
+      "themes": [
+        "도시",
+        "자연"
+      ],
+      "keywords": [
+        "city",
+        "urban",
+        "城市",
+        "도시 여행",
+        "nature",
+        "scenery",
+        "自然",
+        "风景",
+        "자연 여행"
+      ]
+    },
+    {
+      "id": "rome",
+      "countryCode": "IT",
+      "countryName": "이탈리아",
+      "names": {
+        "en": "Rome",
+        "ko": "로마",
+        "zh": "罗马"
+      },
+      "aliases": [
+        "Roma",
+        "羅馬"
+      ],
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Er_Cuppolone_%28179597823%29.jpeg/960px-Er_Cuppolone_%28179597823%29.jpeg",
+      "photoSource": {
+        "title": "Er Cuppolone (179597823).jpeg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Er_Cuppolone_(179597823).jpeg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "verifiedOn": "2026-10-29",
+        "author": "Emiliano Carchia"
+      },
+      "latitude": 41.9028,
+      "longitude": 12.4964,
+      "countryNames": {
+        "ko": "이탈리아",
+        "en": "Italy",
+        "zh": "意大利"
+      },
+      "themes": [
+        "도시",
+        "문화"
+      ],
+      "keywords": [
+        "city",
+        "urban",
+        "城市",
+        "도시 여행",
+        "culture",
+        "history",
+        "文化",
+        "历史",
+        "문화 여행"
+      ]
+    },
+    {
+      "id": "barcelona",
+      "countryCode": "ES",
+      "countryName": "스페인",
+      "names": {
+        "en": "Barcelona",
+        "ko": "바르셀로나",
+        "zh": "巴塞罗那"
+      },
+      "aliases": [
+        "巴塞羅那"
+      ],
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Barcelona_-_Skyline_del_Diagonal_Mar_i_el_Front_Mar%C3%ADtim_del_Poblenou%2C_Hotel_Barcelona_Princess%2C_CCIB%2C_Hotel_AC_Barcelona_Forum%2C_Consorci_de_la_Zona_Franca_%2CHotel_Hilton_Diagonal_Mar_y_Torre_B_Diagonal_Mar.jpg/960px-thumbnail.jpg",
+      "photoSource": {
+        "title": "Barcelona - Skyline del Diagonal Mar i el Front Marítim del Poblenou, Hotel Barcelona Princess, CCIB, Hotel AC Barcelona Forum, Consorci de la Zona Franca ,Hotel Hilton Diagonal Mar y Torre B Diagonal Mar.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Barcelona_-_Skyline_del_Diagonal_Mar_i_el_Front_Mar%C3%ADtim_del_Poblenou,_Hotel_Barcelona_Princess,_CCIB,_Hotel_AC_Barcelona_Forum,_Consorci_de_la_Zona_Franca_,Hotel_Hilton_Diagonal_Mar_y_Torre_B_Diagonal_Mar.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "verifiedOn": "2026-10-29",
+        "author": "Zarateman"
+      },
+      "latitude": 41.3874,
+      "longitude": 2.1686,
+      "countryNames": {
+        "ko": "스페인",
+        "en": "Spain",
+        "zh": "西班牙"
+      },
+      "themes": [
+        "도시",
+        "문화"
+      ],
+      "keywords": [
+        "city",
+        "urban",
+        "城市",
+        "도시 여행",
+        "culture",
+        "history",
+        "文化",
+        "历史",
+        "문화 여행"
+      ]
+    },
+    {
+      "id": "berlin",
+      "countryCode": "DE",
+      "countryName": "독일",
+      "names": {
+        "en": "Berlin",
+        "ko": "베를린",
+        "zh": "柏林"
+      },
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Berlin_TV_tower_city_skyline_%2841610209475%29.jpg/960px-Berlin_TV_tower_city_skyline_%2841610209475%29.jpg",
+      "photoSource": {
+        "title": "Berlin TV tower city skyline (41610209475).jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Berlin_TV_tower_city_skyline_(41610209475).jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "verifiedOn": "2026-10-29",
+        "author": "Markus Spiske from Forchheim, Bavaria Upper Franconia"
+      },
+      "latitude": 52.52,
+      "longitude": 13.405,
+      "countryNames": {
+        "ko": "독일",
+        "en": "Germany",
+        "zh": "德国"
+      },
+      "themes": [
+        "도시",
+        "문화"
+      ],
+      "keywords": [
+        "city",
+        "urban",
+        "城市",
+        "도시 여행",
+        "culture",
+        "history",
+        "文化",
+        "历史",
+        "문화 여행"
+      ]
+    },
+    {
+      "id": "sydney",
+      "countryCode": "AU",
+      "countryName": "호주",
+      "names": {
+        "en": "Sydney",
+        "ko": "시드니",
+        "zh": "悉尼"
+      },
+      "aliases": [
+        "雪梨"
+      ],
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Sydney_Central_Station.jpg/960px-Sydney_Central_Station.jpg",
+      "photoSource": {
+        "title": "Sydney Central Station.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Sydney_Central_Station.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "verifiedOn": "2026-10-29",
+        "author": "Kanzcech"
+      },
+      "latitude": -33.8688,
+      "longitude": 151.2093,
+      "countryNames": {
+        "ko": "호주",
+        "en": "Australia",
+        "zh": "澳大利亚"
+      },
+      "themes": [
+        "도시",
+        "자연"
+      ],
+      "keywords": [
+        "city",
+        "urban",
+        "城市",
+        "도시 여행",
+        "nature",
+        "scenery",
+        "自然",
+        "风景",
+        "자연 여행"
+      ]
+    },
+    {
+      "id": "amsterdam",
+      "countryCode": "NL",
+      "countryName": "네덜란드",
+      "names": {
+        "en": "Amsterdam",
+        "ko": "암스테르담",
+        "zh": "阿姆斯特丹"
+      },
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Amsterdam_Centraal_Station2.jpg/960px-Amsterdam_Centraal_Station2.jpg",
+      "photoSource": {
+        "title": "Amsterdam Centraal Station2.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Amsterdam_Centraal_Station2.jpg",
+        "license": "Public domain",
+        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "verifiedOn": "2026-10-29",
+        "author": "Unknown authorUnknown author",
+        "note": "Historical view of Amsterdam Centraal Station."
+      },
+      "latitude": 52.3676,
+      "longitude": 4.9041,
+      "countryNames": {
+        "ko": "네덜란드",
+        "en": "Netherlands",
+        "zh": "荷兰"
+      },
+      "themes": [
+        "도시",
+        "문화"
+      ],
+      "keywords": [
+        "city",
+        "urban",
+        "城市",
+        "도시 여행",
+        "culture",
+        "history",
+        "文化",
+        "历史",
+        "문화 여행"
+      ]
+    },
+    {
+      "id": "brussels",
+      "countryCode": "BE",
+      "countryName": "벨기에",
+      "names": {
+        "en": "Brussels",
+        "ko": "브뤼셀",
+        "zh": "布鲁塞尔"
+      },
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Night_skyline_above_Rue_de_la_Fourche%2C_Brussels%2C_2013.jpg/960px-Night_skyline_above_Rue_de_la_Fourche%2C_Brussels%2C_2013.jpg",
+      "photoSource": {
+        "title": "Night skyline above Rue de la Fourche, Brussels, 2013.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Night_skyline_above_Rue_de_la_Fourche,_Brussels,_2013.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "verifiedOn": "2026-10-29",
+        "author": "DimiTalen"
+      },
+      "latitude": 50.8503,
+      "longitude": 4.3517,
+      "countryNames": {
+        "ko": "벨기에",
+        "en": "Belgium",
+        "zh": "比利时"
+      },
+      "themes": [
+        "도시",
+        "문화"
+      ],
+      "keywords": [
+        "city",
+        "urban",
+        "城市",
+        "도시 여행",
+        "culture",
+        "history",
+        "文化",
+        "历史",
+        "문화 여행"
+      ]
+    },
+    {
+      "id": "zurich",
+      "countryCode": "CH",
+      "countryName": "스위스",
+      "names": {
+        "en": "Zurich",
+        "ko": "취리히",
+        "zh": "苏黎世"
+      },
+      "aliases": [
+        "Zürich"
+      ],
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Zurich_city_center.jpg/960px-Zurich_city_center.jpg",
+      "photoSource": {
+        "title": "Zurich city center.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Zurich_city_center.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "verifiedOn": "2026-10-29",
+        "author": "Lovasoa"
+      },
+      "latitude": 47.3769,
+      "longitude": 8.5417,
+      "countryNames": {
+        "ko": "스위스",
+        "en": "Switzerland",
+        "zh": "瑞士"
+      },
+      "themes": [
+        "도시",
+        "자연"
+      ],
+      "keywords": [
+        "city",
+        "urban",
+        "城市",
+        "도시 여행",
+        "nature",
+        "scenery",
+        "自然",
+        "风景",
+        "자연 여행"
+      ]
+    },
+    {
+      "id": "vienna",
+      "countryCode": "AT",
+      "countryName": "오스트리아",
+      "names": {
+        "en": "Vienna",
+        "ko": "빈",
+        "zh": "维也纳"
+      },
+      "aliases": [
+        "Wien",
+        "비엔나"
+      ],
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Vienna_Austria_Skyline_Aerial%2C_October_2024.jpg/960px-Vienna_Austria_Skyline_Aerial%2C_October_2024.jpg",
+      "photoSource": {
+        "title": "Vienna Austria Skyline Aerial, October 2024.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Vienna_Austria_Skyline_Aerial,_October_2024.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "verifiedOn": "2026-10-29",
+        "author": "Spicypepper999"
+      },
+      "latitude": 48.2082,
+      "longitude": 16.3738,
+      "countryNames": {
+        "ko": "오스트리아",
+        "en": "Austria",
+        "zh": "奥地利"
+      },
+      "themes": [
+        "도시",
+        "문화"
+      ],
+      "keywords": [
+        "city",
+        "urban",
+        "城市",
+        "도시 여행",
+        "culture",
+        "history",
+        "文化",
+        "历史",
+        "문화 여행"
+      ]
+    },
+    {
+      "id": "prague",
+      "countryCode": "CZ",
+      "countryName": "체코",
+      "names": {
+        "en": "Prague",
+        "ko": "프라하",
+        "zh": "布拉格"
+      },
+      "aliases": [
+        "Praha"
+      ],
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Prague_skyline_view.jpg/960px-Prague_skyline_view.jpg",
+      "photoSource": {
+        "title": "Prague skyline view.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Prague_skyline_view.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "verifiedOn": "2026-10-29",
+        "author": "MurderousPass"
+      },
+      "latitude": 50.0755,
+      "longitude": 14.4378,
+      "countryNames": {
+        "ko": "체코",
+        "en": "Czech Republic",
+        "zh": "捷克"
+      },
+      "themes": [
+        "도시",
+        "문화"
+      ],
+      "keywords": [
+        "city",
+        "urban",
+        "城市",
+        "도시 여행",
+        "culture",
+        "history",
+        "文化",
+        "历史",
+        "문화 여행"
+      ]
+    },
+    {
+      "id": "budapest",
+      "countryCode": "HU",
+      "countryName": "헝가리",
+      "names": {
+        "en": "Budapest",
+        "ko": "부다페스트",
+        "zh": "布达佩斯"
+      },
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/View_from_Buda_Castle_2014_01.jpg/960px-View_from_Buda_Castle_2014_01.jpg",
+      "photoSource": {
+        "title": "View from Buda Castle 2014 01.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:View_from_Buda_Castle_2014_01.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "verifiedOn": "2026-10-29",
+        "author": "Perituss"
+      },
+      "latitude": 47.4979,
+      "longitude": 19.0402,
+      "countryNames": {
+        "ko": "헝가리",
+        "en": "Hungary",
+        "zh": "匈牙利"
+      },
+      "themes": [
+        "도시",
+        "문화"
+      ],
+      "keywords": [
+        "city",
+        "urban",
+        "城市",
+        "도시 여행",
+        "culture",
+        "history",
+        "文化",
+        "历史",
+        "문화 여행"
+      ]
+    },
+    {
+      "id": "lisbon",
+      "countryCode": "PT",
+      "countryName": "포르투갈",
+      "names": {
+        "en": "Lisbon",
+        "ko": "리스본",
+        "zh": "里斯本"
+      },
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Lisbon_W_Ponte_25_De_Abril_%28256368647%29.jpeg/960px-Lisbon_W_Ponte_25_De_Abril_%28256368647%29.jpeg",
+      "photoSource": {
+        "title": "Lisbon W Ponte 25 De Abril (256368647).jpeg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Lisbon_W_Ponte_25_De_Abril_(256368647).jpeg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "verifiedOn": "2026-10-29",
+        "author": "Stephan"
+      },
+      "latitude": 38.7223,
+      "longitude": -9.1393,
+      "countryNames": {
+        "ko": "포르투갈",
+        "en": "Portugal",
+        "zh": "葡萄牙"
+      },
+      "themes": [
+        "도시",
+        "문화"
+      ],
+      "keywords": [
+        "city",
+        "urban",
+        "城市",
+        "도시 여행",
+        "culture",
+        "history",
+        "文化",
+        "历史",
+        "문화 여행"
+      ]
+    },
+    {
+      "id": "athens",
+      "countryCode": "GR",
+      "countryName": "그리스",
+      "names": {
+        "en": "Athens",
+        "ko": "아테네",
+        "zh": "雅典"
+      },
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/From_Temple_of_Olympian_Zeus_to_Lycabetus_Athens_Greece.jpg/960px-From_Temple_of_Olympian_Zeus_to_Lycabetus_Athens_Greece.jpg",
+      "photoSource": {
+        "title": "From Temple of Olympian Zeus to Lycabetus Athens Greece.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:From_Temple_of_Olympian_Zeus_to_Lycabetus_Athens_Greece.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "verifiedOn": "2026-10-29",
+        "author": "Jebulon"
+      },
+      "latitude": 37.9838,
+      "longitude": 23.7275,
+      "countryNames": {
+        "ko": "그리스",
+        "en": "Greece",
+        "zh": "希腊"
+      },
+      "themes": [
+        "도시",
+        "문화"
+      ],
+      "keywords": [
+        "city",
+        "urban",
+        "城市",
+        "도시 여행",
+        "culture",
+        "history",
+        "文化",
+        "历史",
+        "문화 여행"
+      ]
+    },
+    {
+      "id": "istanbul",
+      "countryCode": "TR",
+      "countryName": "튀르키예",
+      "names": {
+        "en": "Istanbul",
+        "ko": "이스탄불",
+        "zh": "伊斯坦布尔"
+      },
+      "aliases": [
+        "İstanbul"
+      ],
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Historical_peninsula_and_modern_skyline_of_Istanbul.jpg/960px-Historical_peninsula_and_modern_skyline_of_Istanbul.jpg",
+      "photoSource": {
+        "title": "Historical peninsula and modern skyline of Istanbul.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Historical_peninsula_and_modern_skyline_of_Istanbul.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "verifiedOn": "2026-10-29",
+        "author": "Hunanuk"
+      },
+      "latitude": 41.0082,
+      "longitude": 28.9784,
+      "countryNames": {
+        "ko": "튀르키예",
+        "en": "Turkey",
+        "zh": "土耳其"
+      },
+      "themes": [
+        "도시",
+        "문화"
+      ],
+      "keywords": [
+        "city",
+        "urban",
+        "城市",
+        "도시 여행",
+        "culture",
+        "history",
+        "文化",
+        "历史",
+        "문화 여행"
+      ]
+    },
+    {
+      "id": "copenhagen",
+      "countryCode": "DK",
+      "countryName": "덴마크",
+      "names": {
+        "en": "Copenhagen",
+        "ko": "코펜하겐",
+        "zh": "哥本哈根"
+      },
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/January_2008_Copenhagen_skyline.jpg/960px-January_2008_Copenhagen_skyline.jpg",
+      "photoSource": {
+        "title": "January 2008 Copenhagen skyline.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:January_2008_Copenhagen_skyline.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "verifiedOn": "2026-10-29",
+        "author": "Syced"
+      },
+      "latitude": 55.6761,
+      "longitude": 12.5683,
+      "countryNames": {
+        "ko": "덴마크",
+        "en": "Denmark",
+        "zh": "丹麦"
+      },
+      "themes": [
+        "도시",
+        "문화"
+      ],
+      "keywords": [
+        "city",
+        "urban",
+        "城市",
+        "도시 여행",
+        "culture",
+        "history",
+        "文化",
+        "历史",
+        "문화 여행"
+      ]
+    },
+    {
+      "id": "stockholm",
+      "countryCode": "SE",
+      "countryName": "스웨덴",
+      "names": {
+        "en": "Stockholm",
+        "ko": "스톡홀름",
+        "zh": "斯德哥尔摩"
+      },
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Nationalmuseum_stockholm_20050902_001.jpg/960px-Nationalmuseum_stockholm_20050902_001.jpg",
+      "photoSource": {
+        "title": "Nationalmuseum stockholm 20050902 001.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Nationalmuseum_stockholm_20050902_001.jpg",
+        "license": "Public domain",
+        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "verifiedOn": "2026-10-29",
+        "author": "Jonas Bergsten"
+      },
+      "latitude": 59.3293,
+      "longitude": 18.0686,
+      "countryNames": {
+        "ko": "스웨덴",
+        "en": "Sweden",
+        "zh": "瑞典"
+      },
+      "themes": [
+        "도시",
+        "자연"
+      ],
+      "keywords": [
+        "city",
+        "urban",
+        "城市",
+        "도시 여행",
+        "nature",
+        "scenery",
+        "自然",
+        "风景",
+        "자연 여행"
+      ]
+    },
+    {
+      "id": "auckland",
+      "countryCode": "NZ",
+      "countryName": "뉴질랜드",
+      "names": {
+        "en": "Auckland",
+        "ko": "오클랜드",
+        "zh": "奥克兰"
+      },
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Skyline_-_Auckland%2C_NZ_-_DSC07092.jpg/960px-Skyline_-_Auckland%2C_NZ_-_DSC07092.jpg",
+      "photoSource": {
+        "title": "Skyline - Auckland, NZ - DSC07092.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Skyline_-_Auckland,_NZ_-_DSC07092.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "verifiedOn": "2026-10-29",
+        "author": "Daderot"
+      },
+      "latitude": -36.8485,
+      "longitude": 174.7633,
+      "countryNames": {
+        "ko": "뉴질랜드",
+        "en": "New Zealand",
+        "zh": "新西兰"
+      },
+      "themes": [
+        "도시",
+        "자연"
+      ],
+      "keywords": [
+        "city",
+        "urban",
+        "城市",
+        "도시 여행",
+        "nature",
+        "scenery",
+        "自然",
+        "风景",
+        "자연 여행"
+      ]
+    },
+    {
+      "id": "kuala-lumpur",
+      "countryCode": "MY",
+      "countryName": "말레이시아",
+      "names": {
+        "en": "Kuala Lumpur",
+        "ko": "쿠알라룸푸르",
+        "zh": "吉隆坡"
+      },
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Kuala_Lumpur_skyline_long_exposure.jpg/960px-Kuala_Lumpur_skyline_long_exposure.jpg",
+      "photoSource": {
+        "title": "Kuala Lumpur skyline long exposure.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Kuala_Lumpur_skyline_long_exposure.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "verifiedOn": "2026-10-29",
+        "author": "Unknown authorUnknown author"
+      },
+      "latitude": 3.139,
+      "longitude": 101.6869,
+      "countryNames": {
+        "ko": "말레이시아",
+        "en": "Malaysia",
+        "zh": "马来西亚"
+      },
+      "themes": [
+        "도시"
+      ],
+      "keywords": [
+        "city",
+        "urban",
+        "城市",
+        "도시 여행"
+      ]
+    },
+    {
+      "id": "dublin",
+      "countryCode": "IE",
+      "countryName": "아일랜드",
+      "names": {
+        "en": "Dublin",
+        "ko": "더블린",
+        "zh": "都柏林"
+      },
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Dublin_with_Spire_%2823698542464%29.jpg/960px-Dublin_with_Spire_%2823698542464%29.jpg",
+      "photoSource": {
+        "title": "Dublin with Spire (23698542464).jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Dublin_with_Spire_(23698542464).jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "verifiedOn": "2026-10-29",
+        "author": "www.Pixel.la Free Stock Photos"
+      },
+      "latitude": 53.3498,
+      "longitude": -6.2603,
+      "countryNames": {
+        "ko": "아일랜드",
+        "en": "Ireland",
+        "zh": "爱尔兰"
+      },
+      "themes": [
+        "도시",
+        "문화"
+      ],
+      "keywords": [
+        "city",
+        "urban",
+        "城市",
+        "도시 여행",
+        "culture",
+        "history",
+        "文化",
+        "历史",
+        "문화 여행"
+      ]
+    },
+    {
+      "id": "reykjavik",
+      "countryCode": "IS",
+      "countryName": "아이슬란드",
+      "names": {
+        "en": "Reykjavik",
+        "ko": "레이캬비크",
+        "zh": "雷克雅未克"
+      },
+      "aliases": [
+        "Reykjavík"
+      ],
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/August_2006_in_Reykjavik_27.jpg/960px-August_2006_in_Reykjavik_27.jpg",
+      "photoSource": {
+        "title": "August 2006 in Reykjavik 27.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:August_2006_in_Reykjavik_27.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "verifiedOn": "2026-10-29",
+        "author": "Syced"
+      },
+      "latitude": 64.1466,
+      "longitude": -21.9426,
+      "countryNames": {
+        "ko": "아이슬란드",
+        "en": "Iceland",
+        "zh": "冰岛"
+      },
+      "themes": [
+        "도시",
+        "자연"
+      ],
+      "keywords": [
+        "city",
+        "urban",
+        "城市",
+        "도시 여행",
+        "nature",
+        "scenery",
+        "自然",
+        "风景",
+        "자연 여행"
+      ]
+    },
+    {
+      "id": "denpasar",
+      "countryCode": "ID",
+      "countryName": "인도네시아",
+      "names": {
+        "en": "Denpasar",
+        "ko": "덴파사르",
+        "zh": "登巴萨"
+      },
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Denpasar_Museum_by_Sosialist_Denpasar%2C_Melantjong_ka_Bali_%281935%29%2C_np.jpg/960px-Denpasar_Museum_by_Sosialist_Denpasar%2C_Melantjong_ka_Bali_%281935%29%2C_np.jpg",
+      "photoSource": {
+        "title": "Denpasar Museum by Sosialist Denpasar, Melantjong ka Bali (1935), np.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Denpasar_Museum_by_Sosialist_Denpasar,_Melantjong_ka_Bali_(1935),_np.jpg",
+        "license": "Public domain",
+        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "verifiedOn": "2026-10-29",
+        "author": "Sosialist Denpasar",
+        "note": "Historical photograph of Denpasar Museum, published in 1935; not a contemporary street view."
+      },
+      "latitude": -8.6705,
+      "longitude": 115.2126,
+      "countryNames": {
+        "ko": "인도네시아",
+        "en": "Indonesia",
+        "zh": "印度尼西亚"
+      },
+      "themes": [
+        "도시",
+        "자연"
+      ],
+      "keywords": [
+        "city",
+        "urban",
+        "城市",
+        "도시 여행",
+        "nature",
+        "scenery",
+        "自然",
+        "风景",
+        "자연 여행"
+      ]
+    },
+    {
+      "id": "dubai",
+      "countryCode": "AE",
+      "countryName": "아랍에미리트",
+      "names": {
+        "en": "Dubai",
+        "ko": "두바이",
+        "zh": "迪拜"
+      },
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Dubai_skyline_unsplash.jpg/960px-Dubai_skyline_unsplash.jpg",
+      "photoSource": {
+        "title": "Dubai skyline unsplash.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Dubai_skyline_unsplash.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "verifiedOn": "2026-10-29",
+        "author": "Robert Bock"
+      },
+      "latitude": 25.2048,
+      "longitude": 55.2708,
+      "countryNames": {
+        "ko": "아랍에미리트",
+        "en": "United Arab Emirates",
+        "zh": "阿联酋"
+      },
+      "themes": [
+        "도시"
+      ],
+      "keywords": [
+        "city",
+        "urban",
+        "城市",
+        "도시 여행"
+      ]
+    },
+    {
+      "id": "cairo",
+      "countryCode": "EG",
+      "countryName": "이집트",
+      "names": {
+        "en": "Cairo",
+        "ko": "카이로",
+        "zh": "开罗"
+      },
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Cairo_Tower%2C_al-Q%C4%81hirah%2C_CG%2C_EGY_%2840942425723%29.jpg/960px-Cairo_Tower%2C_al-Q%C4%81hirah%2C_CG%2C_EGY_%2840942425723%29.jpg",
+      "photoSource": {
+        "title": "Cairo Tower, al-Qāhirah, CG, EGY (40942425723).jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Cairo_Tower,_al-Q%C4%81hirah,_CG,_EGY_(40942425723).jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "verifiedOn": "2026-10-29",
+        "author": "Warren LeMay from Chicago, IL, United States"
+      },
+      "latitude": 30.0444,
+      "longitude": 31.2357,
+      "countryNames": {
+        "ko": "이집트",
+        "en": "Egypt",
+        "zh": "埃及"
+      },
+      "themes": [
+        "도시",
+        "문화"
+      ],
+      "keywords": [
+        "city",
+        "urban",
+        "城市",
+        "도시 여행",
+        "culture",
+        "history",
+        "文化",
+        "历史",
+        "문화 여행"
+      ]
+    },
+    {
+      "id": "marrakesh",
+      "countryCode": "MA",
+      "countryName": "모로코",
+      "names": {
+        "en": "Marrakesh",
+        "ko": "마라케시",
+        "zh": "马拉喀什"
+      },
+      "aliases": [
+        "Marrakech"
+      ],
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Mosque_El_Mansour_%E2%80%93_Marrakesh_-_01.jpg/960px-Mosque_El_Mansour_%E2%80%93_Marrakesh_-_01.jpg",
+      "photoSource": {
+        "title": "Mosque El Mansour – Marrakesh - 01.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Mosque_El_Mansour_%E2%80%93_Marrakesh_-_01.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "verifiedOn": "2026-10-29",
+        "author": "Maesi64"
+      },
+      "latitude": 31.6295,
+      "longitude": -7.9811,
+      "countryNames": {
+        "ko": "모로코",
+        "en": "Morocco",
+        "zh": "摩洛哥"
+      },
+      "themes": [
+        "도시",
+        "문화"
+      ],
+      "keywords": [
+        "city",
+        "urban",
+        "城市",
+        "도시 여행",
+        "culture",
+        "history",
+        "文化",
+        "历史",
+        "문화 여행"
+      ]
+    },
+    {
+      "id": "cape-town",
+      "countryCode": "ZA",
+      "countryName": "남아프리카공화국",
+      "names": {
+        "en": "Cape Town",
+        "ko": "케이프타운",
+        "zh": "开普敦"
+      },
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Cape-town-port-boats.jpg/960px-Cape-town-port-boats.jpg",
+      "photoSource": {
+        "title": "Cape-town-port-boats.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Cape-town-port-boats.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "verifiedOn": "2026-10-29",
+        "author": "HPBotha"
+      },
+      "latitude": -33.9249,
+      "longitude": 18.4241,
+      "countryNames": {
+        "ko": "남아프리카공화국",
+        "en": "South Africa",
+        "zh": "南非"
+      },
+      "themes": [
+        "도시",
+        "자연"
+      ],
+      "keywords": [
+        "city",
+        "urban",
+        "城市",
+        "도시 여행",
+        "nature",
+        "scenery",
+        "自然",
+        "风景",
+        "자연 여행"
+      ]
+    },
+    {
+      "id": "toronto",
+      "countryCode": "CA",
+      "countryName": "캐나다",
+      "names": {
+        "en": "Toronto",
+        "ko": "토론토",
+        "zh": "多伦多"
+      },
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Toronto_Skyline%2C_Ontario_Canada.jpg/960px-Toronto_Skyline%2C_Ontario_Canada.jpg",
+      "photoSource": {
+        "title": "Toronto Skyline, Ontario Canada.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Toronto_Skyline,_Ontario_Canada.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "verifiedOn": "2026-10-29",
+        "author": "Peter_Glyn"
+      },
+      "latitude": 43.6532,
+      "longitude": -79.3832,
+      "countryNames": {
+        "ko": "캐나다",
+        "en": "Canada",
+        "zh": "加拿大"
+      },
+      "themes": [
+        "도시"
+      ],
+      "keywords": [
+        "city",
+        "urban",
+        "城市",
+        "도시 여행"
+      ]
+    },
+    {
+      "id": "mexico-city",
+      "countryCode": "MX",
+      "countryName": "멕시코",
+      "names": {
+        "en": "Mexico City",
+        "ko": "멕시코시티",
+        "zh": "墨西哥城"
+      },
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Santa_Fe_Skyline_2017_CDMX.jpg/960px-Santa_Fe_Skyline_2017_CDMX.jpg",
+      "photoSource": {
+        "title": "Santa Fe Skyline 2017 CDMX.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Santa_Fe_Skyline_2017_CDMX.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "verifiedOn": "2026-10-29",
+        "author": "Gobierno CDMX  * https://www.flickr.com/photos/140660272@N07/"
+      },
+      "latitude": 19.4326,
+      "longitude": -99.1332,
+      "countryNames": {
+        "ko": "멕시코",
+        "en": "Mexico",
+        "zh": "墨西哥"
+      },
+      "themes": [
+        "도시",
+        "문화"
+      ],
+      "keywords": [
+        "city",
+        "urban",
+        "城市",
+        "도시 여행",
+        "culture",
+        "history",
+        "文化",
+        "历史",
+        "문화 여행"
+      ]
+    },
+    {
+      "id": "madrid",
+      "countryCode": "ES",
+      "countryName": "스페인",
+      "names": {
+        "en": "Madrid",
+        "ko": "마드리드",
+        "zh": "马德里"
+      },
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Puerta_de_Alcal%C3%A1%2C_Madrid%2C_illuminated_with_the_rainbow_colours_during_the_celebrations_of_WorldPride_2017.jpg/960px-Puerta_de_Alcal%C3%A1%2C_Madrid%2C_illuminated_with_the_rainbow_colours_during_the_celebrations_of_WorldPride_2017.jpg",
+      "photoSource": {
+        "title": "Puerta de Alcalá, Madrid, illuminated with the rainbow colours during the celebrations of WorldPride 2017.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Puerta_de_Alcal%C3%A1,_Madrid,_illuminated_with_the_rainbow_colours_during_the_celebrations_of_WorldPride_2017.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "verifiedOn": "2026-10-29",
+        "author": "Wikier 2017"
+      },
+      "latitude": 40.4168,
+      "longitude": -3.7038,
+      "countryNames": {
+        "ko": "스페인",
+        "en": "Spain",
+        "zh": "西班牙"
+      },
+      "themes": [
+        "도시",
+        "문화"
+      ],
+      "keywords": [
+        "city",
+        "urban",
+        "城市",
+        "도시 여행",
+        "culture",
+        "history",
+        "文化",
+        "历史",
+        "문화 여행"
+      ]
+    },
+    {
+      "id": "florence",
+      "countryCode": "IT",
+      "countryName": "이탈리아",
+      "names": {
+        "en": "Florence",
+        "ko": "피렌체",
+        "zh": "佛罗伦萨"
+      },
+      "aliases": [
+        "Firenze"
+      ],
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Perseus_Medusa_Cellini_Lanzi_Florence.jpg/960px-Perseus_Medusa_Cellini_Lanzi_Florence.jpg",
+      "photoSource": {
+        "title": "Perseus Medusa Cellini Lanzi Florence.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Perseus_Medusa_Cellini_Lanzi_Florence.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "verifiedOn": "2026-10-29",
+        "author": "Jebulon"
+      },
+      "latitude": 43.7696,
+      "longitude": 11.2558,
+      "countryNames": {
+        "ko": "이탈리아",
+        "en": "Italy",
+        "zh": "意大利"
+      },
+      "themes": [
+        "도시",
+        "문화"
+      ],
+      "keywords": [
+        "city",
+        "urban",
+        "城市",
+        "도시 여행",
+        "culture",
+        "history",
+        "文化",
+        "历史",
+        "문화 여행"
+      ]
+    },
+    {
+      "id": "venice",
+      "countryCode": "IT",
+      "countryName": "이탈리아",
+      "names": {
+        "en": "Venice",
+        "ko": "베네치아",
+        "zh": "威尼斯"
+      },
+      "aliases": [
+        "Venezia",
+        "베니스"
+      ],
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Alejandro_Franco_2015_%28Unsplash%29.jpg/960px-Alejandro_Franco_2015_%28Unsplash%29.jpg",
+      "photoSource": {
+        "title": "Alejandro Franco 2015 (Unsplash).jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Alejandro_Franco_2015_(Unsplash).jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "verifiedOn": "2026-10-29",
+        "author": "Alejandro Franco alejo1996"
+      },
+      "latitude": 45.4408,
+      "longitude": 12.3155,
+      "countryNames": {
+        "ko": "이탈리아",
+        "en": "Italy",
+        "zh": "意大利"
+      },
+      "themes": [
+        "도시",
+        "문화"
+      ],
+      "keywords": [
+        "city",
+        "urban",
+        "城市",
+        "도시 여행",
+        "culture",
+        "history",
+        "文化",
+        "历史",
+        "문화 여행"
+      ]
+    },
+    {
+      "id": "munich",
+      "countryCode": "DE",
+      "countryName": "독일",
+      "names": {
+        "en": "Munich",
+        "ko": "뮌헨",
+        "zh": "慕尼黑"
+      },
+      "aliases": [
+        "München"
+      ],
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Marianische_M%C3%A4nnerkongregation_Munich.jpg/960px-Marianische_M%C3%A4nnerkongregation_Munich.jpg",
+      "photoSource": {
+        "title": "Marianische Männerkongregation Munich.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Marianische_M%C3%A4nnerkongregation_Munich.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "verifiedOn": "2026-10-29",
+        "author": "Jebulon"
+      },
+      "latitude": 48.1351,
+      "longitude": 11.582,
+      "countryNames": {
+        "ko": "독일",
+        "en": "Germany",
+        "zh": "德国"
+      },
+      "themes": [
+        "도시",
+        "문화"
+      ],
+      "keywords": [
+        "city",
+        "urban",
+        "城市",
+        "도시 여행",
+        "culture",
+        "history",
+        "文化",
+        "历史",
+        "문화 여행"
+      ]
+    },
+    {
+      "id": "melbourne",
+      "countryCode": "AU",
+      "countryName": "호주",
+      "names": {
+        "en": "Melbourne",
+        "ko": "멜버른",
+        "zh": "墨尔本"
+      },
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/City_of_Melbourne_Skyline_From_Docklands.JPG/960px-City_of_Melbourne_Skyline_From_Docklands.JPG",
+      "photoSource": {
+        "title": "City of Melbourne Skyline From Docklands.JPG",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:City_of_Melbourne_Skyline_From_Docklands.JPG",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "verifiedOn": "2026-10-29",
+        "author": "Maximus Lu"
+      },
+      "latitude": -37.8136,
+      "longitude": 144.9631,
+      "countryNames": {
+        "ko": "호주",
+        "en": "Australia",
+        "zh": "澳大利亚"
+      },
+      "themes": [
+        "도시",
+        "문화"
+      ],
+      "keywords": [
+        "city",
+        "urban",
+        "城市",
+        "도시 여행",
+        "culture",
+        "history",
+        "文化",
+        "历史",
+        "문화 여행"
+      ]
+    },
+    {
+      "id": "san-francisco",
+      "countryCode": "US",
+      "countryName": "미국",
+      "names": {
+        "en": "San Francisco",
+        "ko": "샌프란시스코",
+        "zh": "旧金山"
+      },
+      "aliases": [
+        "三藩市"
+      ],
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Golden_Gate_Bridge%2C_San_Francisco%2C_2017.jpg/960px-Golden_Gate_Bridge%2C_San_Francisco%2C_2017.jpg",
+      "photoSource": {
+        "title": "Golden Gate Bridge, San Francisco, 2017.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Golden_Gate_Bridge,_San_Francisco,_2017.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "verifiedOn": "2026-10-29",
+        "author": "Dsdugan"
+      },
+      "latitude": 37.7749,
+      "longitude": -122.4194,
+      "countryNames": {
+        "ko": "미국",
+        "en": "United States",
+        "zh": "美国"
+      },
+      "themes": [
+        "도시",
+        "자연"
+      ],
+      "keywords": [
+        "city",
+        "urban",
+        "城市",
+        "도시 여행",
+        "nature",
+        "scenery",
+        "自然",
+        "风景",
+        "자연 여행",
+        "USA",
+        "America"
+      ]
+    },
+    {
+      "id": "vancouver",
+      "countryCode": "CA",
+      "countryName": "캐나다",
+      "names": {
+        "en": "Vancouver",
+        "ko": "밴쿠버",
+        "zh": "温哥华"
+      },
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Vancouver_Skyline_September.jpg/960px-Vancouver_Skyline_September.jpg",
+      "photoSource": {
+        "title": "Vancouver Skyline September.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Vancouver_Skyline_September.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "verifiedOn": "2026-10-29",
+        "author": "Suspencewl"
+      },
+      "latitude": 49.2827,
+      "longitude": -123.1207,
+      "countryNames": {
+        "ko": "캐나다",
+        "en": "Canada",
+        "zh": "加拿大"
+      },
+      "themes": [
+        "도시",
+        "자연"
+      ],
+      "keywords": [
+        "city",
+        "urban",
+        "城市",
+        "도시 여행",
+        "nature",
+        "scenery",
+        "自然",
+        "风景",
+        "자연 여행"
+      ]
+    },
+    {
+      "id": "porto",
+      "countryCode": "PT",
+      "countryName": "포르투갈",
+      "names": {
+        "en": "Porto",
+        "ko": "포르투",
+        "zh": "波尔图"
+      },
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/2/2f/Porto.png",
+      "photoSource": {
+        "title": "Porto.png",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Porto.png",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "verifiedOn": "2026-10-29",
+        "author": "WissensWolke"
+      },
+      "latitude": 41.1579,
+      "longitude": -8.6291,
+      "countryNames": {
+        "ko": "포르투갈",
+        "en": "Portugal",
+        "zh": "葡萄牙"
+      },
+      "themes": [
+        "도시",
+        "문화"
+      ],
+      "keywords": [
+        "city",
+        "urban",
+        "城市",
+        "도시 여행",
+        "culture",
+        "history",
+        "文化",
+        "历史",
+        "문화 여행"
+      ]
+    }
+  ],
+  "regions": [
+    {
+      "id": "jeju-island",
+      "countryCode": "KR",
+      "countryName": "대한민국",
+      "names": {
+        "en": "Jeju",
+        "ko": "제주",
+        "zh": "济州"
+      },
+      "aliases": [
+        "Jeju Island",
+        "제주도",
+        "제주특별자치도",
+        "济州岛",
+        "濟州島"
+      ],
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Lighthouse_in_Jeju_Island.jpg/960px-Lighthouse_in_Jeju_Island.jpg",
+      "photoSource": {
+        "title": "Lighthouse in Jeju Island.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Lighthouse_in_Jeju_Island.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "verifiedOn": "2026-10-29",
+        "author": "Bernard Gagnon"
+      }
+    },
+    {
+      "id": "gangwon",
+      "countryCode": "KR",
+      "countryName": "대한민국",
+      "names": {
+        "en": "Gangwon",
+        "ko": "강원도",
+        "zh": "江原道"
+      },
+      "aliases": [
+        "Gangwon-do",
+        "강원특별자치도"
+      ]
+    }
+  ],
+  "defaultPhotoSource": {
+    "title": "Airplane wing above clouds (neutral travel cover)",
+    "pageUrl": "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=1000&q=85",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license",
+    "verifiedOn": "2026-10-29"
+  }
+}

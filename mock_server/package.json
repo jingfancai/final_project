@@ -1,0 +1,13 @@
+{
+  "name": "mid-project-template-mock-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Polarsteps v2 GET-only UI prototype",
+  "scripts": {
+    "start": "node server.js",
+    "mock": "node server.js"
+  },
+  "dependencies": {
+    "json-server": "0.17.4"
+  }
+}
