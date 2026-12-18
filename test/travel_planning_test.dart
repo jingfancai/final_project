@@ -7,7 +7,7 @@ import 'package:mid_project_template/trip_plans.dart';
 import 'package:mid_project_template/trip_photos.dart';
 import 'package:mid_project_template/destinations.dart';
 
-Widget app() => MaterialApp(home: ListScreen(load: () async => []));
+Widget app() => MaterialApp(home: ListScreen(load: () async => [], lookup: (_) async => []));
 const future = Item(id: 1, title: 'Future', subtitle: '', image: '', startDate: '2100-01-01', endDate: '2100-01-03');
 TravelPlan plan(String date, String time, {String place = 'Museum', String activity = 'Visit'}) => TravelPlan(date: date, time: time, place: place, activity: activity);
 
@@ -72,16 +72,16 @@ void main() {
     Future<void> choose() async {
       await t.tap(find.byKey(const ValueKey('open-recommendations')));
       await t.pumpAndSettle();
-      expect(find.text('50개 여행지'), findsOneWidget);
+      expect(find.text('추천 여행지 50곳'), findsOneWidget);
       await t.enterText(find.byKey(const ValueKey('destination-search')), 'zzzz-no-city');
       await t.pumpAndSettle();
-      expect(find.text('0개 여행지'), findsOneWidget);
+      expect(find.text('검색 결과 0개'), findsOneWidget);
       await t.tap(find.byTooltip('검색 지우기'));
       await t.pumpAndSettle();
-      expect(find.text('50개 여행지'), findsOneWidget);
+      expect(find.text('추천 여행지 50곳'), findsOneWidget);
       await t.enterText(find.byKey(const ValueKey('destination-search')), 'Korea Seoul');
       await t.pumpAndSettle();
-      expect(find.text('1개 여행지'), findsOneWidget);
+      expect(find.text('검색 결과 1개'), findsOneWidget);
       await t.tap(find.widgetWithText(ChoiceChip, '도시'));
       await t.pumpAndSettle();
       await t.ensureVisible(find.byKey(const ValueKey('suggest-서울')));

@@ -35,6 +35,12 @@ class _TravelNotesTimelineState extends State<TravelNotesTimeline> {
   late Future<List<Note>> _future = widget.load(widget.item().id);
   bool _busy = false;
   bool get _allowed => canReviewTrip(widget.item(), widget.now());
+  void _showNotes(Future<List<Note>> next) {
+    setState(() {
+      _future = next;
+    });
+  }
+
   Future<void> _edit(List<Note> notes, [Note? original]) async {
     if (!_allowed || _busy) return;
     setState(() => _busy = true);
@@ -56,7 +62,7 @@ class _TravelNotesTimelineState extends State<TravelNotesTimeline> {
         updated[index] = result;
       }
       // STATE: 기록/독립 사진 편집 → 현재 상세의 메모리 기록만, 서버 전송 없음.
-      setState(() => _future = Future.value(updated));
+      _showNotes(Future.value(updated));
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('여행 기록이 반영되었습니다. 이 화면에서만 유지됩니다.')));
     } finally { if (mounted) setState(() => _busy = false); }
   }
@@ -72,7 +78,7 @@ class _TravelNotesTimelineState extends State<TravelNotesTimeline> {
       ));
       if (!mounted || confirmed != true || !_allowed) return;
       // STATE: 기록 삭제 확인 → 해당 기록/독립 사진만 메모리에서 제거.
-      setState(() => _future = Future.value([...notes]..remove(note)));
+      _showNotes(Future.value([...notes]..remove(note)));
     } finally { if (mounted) setState(() => _busy = false); }
   }
   @override
@@ -82,7 +88,7 @@ class _TravelNotesTimelineState extends State<TravelNotesTimeline> {
       if (snapshot.connectionState != ConnectionState.done) return const LoadingView(label: '여행 기록을 불러오는 중…');
       if (snapshot.hasError) {
         return ErrorView(title: '여행 기록을 불러오지 못했어요.', message: '${snapshot.error}',
-          onRetry: () => setState(() => _future = widget.load(widget.item().id)));
+          onRetry: () => _showNotes(widget.load(widget.item().id)));
       }
       final notes = snapshot.data ?? const <Note>[];
       final width = MediaQuery.sizeOf(context).width;

@@ -127,7 +127,16 @@ void main() {
     await tapVisible(t, find.byKey(const ValueKey('plan-date')));
     final picker = t.widget<DatePickerDialog>(find.byType(DatePickerDialog));
     expect(picker.firstDate, DateTime(2026, 10, 31)); expect(picker.lastDate, DateTime(2026, 11, 1));
-    await t.tap(find.text('CANCEL')); await t.pumpAndSettle();
+    final dialog = find.byType(DatePickerDialog);
+    final labels = MaterialLocalizations.of(t.element(dialog));
+    await t.tap(find.descendant(
+      of: dialog,
+      matching: find.textContaining(
+        RegExp('^${RegExp.escape(labels.cancelButtonLabel)}\$', caseSensitive: false),
+      ),
+    ));
+    await t.pumpAndSettle();
+    expect(dialog, findsNothing);
     await t.enterText(find.byKey(const ValueKey('plan-place')), 'New place');
     await t.enterText(find.byKey(const ValueKey('plan-activity')), 'New activity');
     await tapVisible(t, find.byKey(const ValueKey('save-plan')));

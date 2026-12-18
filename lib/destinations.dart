@@ -10,6 +10,8 @@ class DestinationInfo {
     this.aliases, {
     required this.photoUrl,
     this.cityId,
+    this.region = "",
+    this.geoId,
     this.latitude,
     this.longitude,
     this.themes = const [],
@@ -30,6 +32,8 @@ class DestinationInfo {
   bool get hasCoordinates => latitude != null && longitude != null;
   // Regions/islands have no city ID and do not inflate visited city counts.
   final String? cityId;
+  final int? geoId;
+  final String region;
   String? get cityKey => cityId == null ? null : '$countryCode/$cityId';
 }
 

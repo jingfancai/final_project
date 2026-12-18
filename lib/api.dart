@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
+import 'destinations.dart';
 import 'models.dart';
 
 const _apiBaseOverride = String.fromEnvironment('API_BASE');
@@ -93,3 +94,90 @@ Future<List<Note>> fetchNotes(int itemId) => _api.notes(itemId);
 /// 화면이 데이터를 받는 함수 모양 — 테스트에서는 가짜 함수를 넣는다.
 typedef ItemsLoader = Future<List<Item>> Function();
 typedef NotesLoader = Future<List<Note>> Function(int itemId);
+
+typedef PlaceLookup = Future<List<DestinationInfo>> Function(String);
+
+/// Open-Meteo uses GeoNames IDs. A name alone cannot identify a city.
+Future<List<DestinationInfo>> geocode(
+  String query, {
+  http.Client? client,
+}) async {
+  final uri = Uri.https('geocoding-api.open-meteo.com', '/v1/search', {
+    'name': query.trim(),
+    'language': 'ko',
+    'count': '20',
+    'format': 'json',
+  });
+  final response = await (client == null ? http.get(uri) : client.get(uri))
+      .timeout(const Duration(seconds: 8));
+  if (response.statusCode != 200) {
+    throw ApiException('여행지 검색 실패 (HTTP ${response.statusCode})');
+  }
+  final body = jsonDecode(utf8.decode(response.bodyBytes));
+  if (body is! Map || body['error'] == true) {
+    throw const FormatException('Invalid search response');
+  }
+  // Open-Meteo omits results when no place matches.
+  if (!body.containsKey('results') && body['generationtime_ms'] is num) {
+    return [];
+  }
+  final rows = body['results'];
+  if (rows is! List) throw const FormatException('Invalid results');
+  final places = <int, DestinationInfo>{};
+  for (final row in rows) {
+    if (row is! Map) throw const FormatException('Invalid place');
+    final feature = row['feature_code'];
+    final countryOnly = feature is String && feature.startsWith('PCL');
+    if (feature is String && !countryOnly && !feature.startsWith('PPL')) {
+      continue;
+    }
+    final id = row['id'];
+    final name = row['name'];
+    final country = row['country'];
+    final code = row['country_code'];
+    final lat = row['latitude'];
+    final lon = row['longitude'];
+    if (id is! int ||
+        name is! String ||
+        name.trim().isEmpty ||
+        country is! String ||
+        country.trim().isEmpty ||
+        code is! String ||
+        !RegExp(r'^[A-Z]{2}$').hasMatch(code) ||
+        lat is! num ||
+        !lat.isFinite ||
+        lat.abs() > 90 ||
+        lon is! num ||
+        !lon.isFinite ||
+        lon.abs() > 180) {
+      throw const FormatException('Invalid location');
+    }
+    // Keep the catalog identity and photo only for a nearby exact match.
+    final local = resolveDestination(name);
+    final canonical =
+        !countryOnly &&
+            local != null &&
+            local.cityId != null &&
+            local.countryCode == code &&
+            local.hasCoordinates &&
+            (lat - local.latitude!).abs() < 0.05 &&
+            (lon - local.longitude!).abs() < 0.05
+        ? local
+        : null;
+    places[id] = DestinationInfo(
+      code,
+      country,
+      [name, name],
+      photoUrl: canonical?.photoUrl ?? defaultTripPhoto,
+      cityId: countryOnly ? null : canonical?.cityId ?? 'geonames-$id',
+      latitude: lat.toDouble(),
+      longitude: lon.toDouble(),
+      region: [
+        row['admin1'],
+        row['admin2'],
+      ].whereType<String>().toSet().join(', '),
+      geoId: id,
+    );
+  }
+  return places.values.toList();
+}

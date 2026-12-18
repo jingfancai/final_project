@@ -27,10 +27,11 @@ void main() {
       );
       expect(
         RegExp(
-          r'package:(provider|flutter_riverpod|flutter_bloc|shared_preferences|sqflite|hive|firebase_auth)/',
+          r'package:(flutter_riverpod|flutter_bloc|shared_preferences|sqflite|hive|firebase_auth)/',
         ).hasMatch(source),
         isFalse,
       );
+      expect(source, contains('package:provider/provider.dart'));
       expect(source, contains('// STATE:'));
       expect(
         RegExp(r'\.(post|put|patch|delete|send)\s*\(').hasMatch(source),

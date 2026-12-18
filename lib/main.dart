@@ -1,4 +1,4 @@
-// Polarsteps v2 — 여행 기록 UI 프로토타입
+// Travel Booklet v2
 import 'package:flutter/material.dart';
 import 'screens/a_list_screen.dart';
 import 'destinations.dart';
@@ -17,7 +17,7 @@ class MidProjectApp extends StatelessWidget {
     const ink = Color(0xFF183B3A);
     const teal = Color(0xFF2D7770);
     return MaterialApp(
-      title: 'Polarsteps v2',
+      title: 'Travel Booklet v2',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
