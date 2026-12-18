@@ -51,3 +51,6 @@ credentials*.json
 *.sqlite*
 *.db
 mock_server/db.*.json
+
+# Personal trips and photos (local json-server)
+/mock_server/.data/

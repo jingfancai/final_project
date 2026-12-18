@@ -14,6 +14,7 @@ import 'dart:async';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import '../api.dart';
+import '../trip_store.dart';
 import '../models.dart';
 import '../place_info.dart';
 import '../trip_editor.dart';
@@ -33,11 +34,13 @@ class DetailScreen extends StatefulWidget {
     this.save = previewTripChange,
     this.pickPhotos,
     this.pickNotePhoto,
+    this.store,
     this.plans,
     this.onPlansChanged,
     this.now = DateTime.now,
   });
 
+  final TripStore? store;
   final Map<int, List<TravelPlan>>? plans;
   final bool Function(int, List<TravelPlan>)? onPlansChanged;
   final DateTime Function() now;
@@ -52,22 +55,31 @@ class DetailScreen extends StatefulWidget {
 }
 
 class _DetailScreenState extends State<DetailScreen> {
-  // STATE: 상세 편집·즐겨찾기 → A에 전달한 메모리 콜백과 상세 표시만 갱신.
-  late Item _item = widget.item;
+  late Item _preview = widget.item;
+  Item get _item => widget.store?.record(widget.item.id).item ?? _preview;
+  void _updated(Item saved) {
+    if (mounted && widget.store == null) setState(() => _preview = saved);
+  }
+  List<TravelPlan> _plans() => widget.store?.record(_item.id).plans ?? (widget.plans ?? _localPlans)[_item.id] ?? const [];
+  void _changed(){ if(mounted)setState((){}); }
   bool _saving = false;
   final Map<int, List<TravelPlan>> _localPlans = {};
   late final Timer _clock;
   @override
   void initState() {
     super.initState();
+    widget.store?.addListener(_changed);
     _clock = Timer.periodic(const Duration(minutes: 1), (_) { if (mounted) setState(() {}); });
   }
   @override
-  void dispose() { _clock.cancel(); super.dispose(); }
-  bool _changePlans(List<TravelPlan> plans) {
-    if (!canChangeTravelPlans(_item, (widget.plans ?? _localPlans)[_item.id] ?? const [], plans, widget.now())) return false;
+  void dispose() { widget.store?.removeListener(_changed); _clock.cancel(); super.dispose(); }
+  Future<bool> _changePlans(List<TravelPlan> plans) async {
+    if (!canChangeTravelPlans(_item, _plans(), plans, widget.now())) return false;
+    if(widget.store != null){
+      await widget.store!.save(_item,plans:plans);
+      return true;
+    }
     if (widget.onPlansChanged != null && !widget.onPlansChanged!(_item.id, plans)) return false;
-    // STATE: 상세 계획 → A와 공유한 여행 ID별 메모리 목록.
     setState(() => (widget.plans ?? _localPlans)[_item.id] = sortedTravelPlans(plans));
     return true;
   }
@@ -79,7 +91,7 @@ class _DetailScreenState extends State<DetailScreen> {
       barrierDismissible: false,
       builder: (_) => TripEditor(item: _item, save: widget.save),
     );
-    if (saved != null && mounted) setState(() => _item = saved);
+    if (saved != null) _updated(saved);
   }
 
   Future<void> _favorite() async {
@@ -89,7 +101,7 @@ class _DetailScreenState extends State<DetailScreen> {
       final saved = await widget.save(
         _item.copyWith(favorite: !_item.favorite),
       );
-      if (mounted) setState(() => _item = saved);
+      _updated(saved);
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(
@@ -106,7 +118,7 @@ class _DetailScreenState extends State<DetailScreen> {
     setState(() => _saving = true);
     try {
       final saved = await widget.save(_item.copyWith(photos: photos));
-      if (mounted) setState(() => _item = saved);
+      _updated(saved);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -114,6 +126,7 @@ class _DetailScreenState extends State<DetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final busy = _saving || (widget.store?.saving ?? false);
     return DefaultTabController(
       length: 2,
       child: Scaffold(
@@ -125,7 +138,7 @@ class _DetailScreenState extends State<DetailScreen> {
           ),
           actions: [
             IconButton(
-              onPressed: _saving ? null : _editTrip, // B-8 P05
+              onPressed: busy ? null : _editTrip, // B-8 P05
               icon: const Icon(Icons.edit_outlined),
               tooltip: '여행 정보 수정',
             ),
@@ -137,26 +150,33 @@ class _DetailScreenState extends State<DetailScreen> {
             ],
           ),
         ),
-        body: TabBarView(
+        body: Stack(children: [
+          TabBarView(
           children: [
             _InfoTab(
               item: _item,
               status: tripStatus(_item, widget.now()),
               title: _item.title,
-              onFavorite: _saving ? null : _favorite,
+              onFavorite: busy ? null : _favorite,
               onPhotosChanged: _changePhotos,
               pickPhotos: widget.pickPhotos,
-              photosEnabled: !_saving,
+              photosEnabled: !busy,
               plans: showTravelPlans(_item, widget.now()) ? TravelPlansSection(
                 item: () => _item,
-                plans: () => (widget.plans ?? _localPlans)[_item.id] ?? const [],
+                plans: _plans,
                 onChanged: _changePlans,
                 now: widget.now,
               ) : null,
             ),
-            TravelNotesTimeline(item: () => _item, load: widget.loadNotes, now: widget.now, pickPhoto: widget.pickNotePhoto),
+            TravelNotesTimeline(
+              save: widget.store?.persistent == true ? (notes) async {
+                await widget.store!.save(_item,notes:notes);
+              } : null,
+              item: () => _item, load: widget.loadNotes, now: widget.now, pickPhoto: widget.pickNotePhoto),
           ],
         ),
+        if(busy) const Positioned(top:0,left:0,right:0,child:LinearProgressIndicator()),
+        ]),
       ),
     );
   }

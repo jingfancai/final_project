@@ -20,7 +20,7 @@ class TravelPlansSection extends StatefulWidget {
   const TravelPlansSection({super.key, required this.item, required this.plans, required this.onChanged, this.now = DateTime.now});
   final Item Function() item;
   final List<TravelPlan> Function() plans;
-  final bool Function(List<TravelPlan>) onChanged;
+  final FutureOr<bool> Function(List<TravelPlan>) onChanged;
   final DateTime Function() now;
   @override
   State<TravelPlansSection> createState() => _TravelPlansSectionState();
@@ -38,6 +38,7 @@ class _TravelPlansSectionState extends State<TravelPlansSection> {
   @override
   void dispose() { _clock.cancel(); super.dispose(); }
   void _message(String text) {
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
   Future<void> _edit([TravelPlan? original]) async {
@@ -60,9 +61,9 @@ class _TravelPlansSectionState extends State<TravelPlansSection> {
         if (index < 0) return;
         plans[index] = plan;
       }
-      // STATE: 계획 편집 결과 → 현재 여행의 세션 메모리, 정렬된 카드.
-      if (!widget.onChanged(sortedTravelPlans(plans))) _message('계획을 변경할 수 없어요. 여행 날짜를 확인해 주세요.');
-    } finally {
+      // STATE: 계획 편집 결과 → 여행별 저장 콜백, 정렬된 카드.
+      if (!await widget.onChanged(sortedTravelPlans(plans))) _message('계획을 변경할 수 없어요. 여행 날짜를 확인해 주세요.');
+    } catch (e) { _message('$e'); } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
@@ -79,20 +80,22 @@ class _TravelPlansSectionState extends State<TravelPlansSection> {
       ));
       if (!mounted || confirmed != true) return;
       if (!_editable || !canEditTravelPlan(plan, widget.item(), widget.now())) { _message('지난 날짜의 계획은 보기만 가능해요.'); return; }
-      if (!widget.onChanged([...widget.plans()]..remove(plan))) _message('계획을 삭제할 수 없어요.');
-    } finally {
+      if (!await widget.onChanged([...widget.plans()]..remove(plan))) _message('계획을 삭제할 수 없어요.');
+    } catch (e) { _message('$e'); } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
-  void _toggle(TravelPlan plan, bool completed) {
+  Future<void> _toggle(TravelPlan plan, bool completed) async {
     if (_busy || !canEditTravelPlans(widget.item(), widget.now())) return;
     final plans = [...widget.plans()];
     final index = plans.indexOf(plan);
     if (index < 0) return;
     // STATE: 완료 체크 → 현재 여행의 완료 수/진행률, 콘텐츠 편집 권한과 분리.
     plans[index] = plan.copyWith(completed: completed);
-    if (!widget.onChanged(plans)) _message('완료 상태를 변경할 수 없어요.');
-    if (mounted) setState(() {});
+    setState(()=>_busy=true);
+    try{
+      if (!await widget.onChanged(plans)) _message('완료 상태를 변경할 수 없어요.');
+    }catch(e){_message('$e');}finally{if(mounted)setState(()=>_busy=false);}
   }
   @override
   Widget build(BuildContext context) {
@@ -114,7 +117,6 @@ class _TravelPlansSectionState extends State<TravelPlansSection> {
         Text(editable ? '오늘과 앞으로의 여정을 준비해 보세요. 지난 날짜의 계획은 보기만 가능해요.' : '계획을 변경할 수 없는 여행이에요.',
           key: editable ? null : const ValueKey('plans-readonly'), style: const TextStyle(color: _muted, height: 1.5, fontSize: 12)),
         const SizedBox(height: 6),
-        const Text('이번 세션에서만 유지돼요.', style: TextStyle(color: _muted, fontSize: 11)),
         if (editable) Padding(padding: const EdgeInsets.only(top: 14), child: Align(alignment: Alignment.centerLeft,
           child: FilledButton.icon(key: const ValueKey('add-plan'), onPressed: _busy ? null : () => _edit(), icon: const Icon(Icons.add), label: const Text('계획 추가')))),
         if (plans.isEmpty) const Padding(padding: EdgeInsets.symmetric(vertical: 26), child: Column(children: [

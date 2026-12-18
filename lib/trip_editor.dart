@@ -113,7 +113,7 @@ class _TripEditorState extends State<TripEditor> {
       _end.text.trim().compareTo(_start.text.trim()) >= 0 &&
       canReviewTrip(_draft, DateTime.now());
 
-  // STATE: 입력 → 세션의 여행; 서버 전송·영구 저장 없음.
+  // STATE: 서버 저장이 끝날 때까지 폼과 입력값을 유지한다.
   Future<void> _save() async {
     if (_saving || !_form.currentState!.validate()) return;
     setState(() {
@@ -134,9 +134,9 @@ class _TripEditorState extends State<TripEditor> {
               .where((tag) => tag.isNotEmpty)
               .toSet()
               .toList(),
-          // Changing dates to future/invalid clears the review in the saved session.
+          // Changing dates to future/invalid clears the review when saving.
           review: _reviewAllowed ? _review.text.trim() : '',
-          selectedPlace: _selection,
+          selectedPlace: destination,
           destination: _destination.text.trim(),
           countryCode: destination?.countryCode ?? '',
           image: destination?.photoUrl ?? defaultTripPhoto,
@@ -184,6 +184,8 @@ class _TripEditorState extends State<TripEditor> {
   String? _date(String? value) =>
       value == null ||
           !RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(value.trim()) ||
+          int.parse(value.trim().substring(0,4)) < 1900 ||
+          int.parse(value.trim().substring(0,4)) > 2200 ||
           TripDates.parse(value.trim().replaceAll('-', '.')) == null
       ? '올바른 날짜를 입력해 주세요 (YYYY-MM-DD).'
       : null;
@@ -206,6 +208,12 @@ class _TripEditorState extends State<TripEditor> {
                   'trip-destination',
                   '목적지',
                   _destination,
+                  validator: (value) {
+                    final name = value?.trim() ?? '';
+                    if(name.isEmpty)return '필수 항목입니다.';
+                    if(_place == null && name != widget.item?.destinationName) return '세계 여행지 검색에서 목적지를 선택해 주세요.';
+                    return null;
+                  },
                   suffix: IconButton(
                     tooltip: '세계 여행지 검색',
                     icon: const Icon(Icons.travel_explore),
@@ -220,7 +228,7 @@ class _TripEditorState extends State<TripEditor> {
                     _destination.text.trim().isEmpty
                         ? '도시 이름을 입력하면 국가를 자동으로 인식해요.'
                         : _place == null
-                        ? '국가를 인식하지 못했어요. 도시 이름을 확인해 주세요. 방문 국가 통계에서 제외됩니다.'
+                        ? '국가를 인식하지 못했어요. 세계 여행지 검색에서 선택해 주세요.'
                         : '자동 인식 국가: ${_place!.countryName}',
                     key: const ValueKey('destination-country'),
                     style: const TextStyle(
@@ -264,7 +272,7 @@ class _TripEditorState extends State<TripEditor> {
                     icon: const Icon(Icons.calendar_month),
                   ),
                 ),
-                // STATE: Tag/후기 입력 → 현재 여행의 메모리 표시 데이터.
+                // STATE: Tag/후기 입력 → 여행 데이터.
                 TextFormField(
                   key: const ValueKey('trip-tags'),
                   controller: _tags,

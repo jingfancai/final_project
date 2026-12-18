@@ -6,7 +6,7 @@
 
 Flutter 3.41 이상과 Node.js 18 이상이 필요합니다. 프로젝트의 Dart 조건은 `^3.10.0`이며 기존 잠금 파일은 Dart 3.13 이상을 요구합니다. 패키지 이름은 기존 import를 유지하기 위해 그대로 두었습니다.
 
-첫 번째 터미널에서 읽기 전용 서버를 실행합니다.
+첫 번째 터미널에서 로컬 여행 서버를 실행합니다.
 
 ```bash
 cd mock_server
@@ -40,7 +40,7 @@ flutter run -d chrome
 
 지도는 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) 데이터를 사용합니다. `flutter_map`과 `latlong2`로 표시하고 `url_launcher`로 저작권 안내를 엽니다. [타일 사용 정책](https://operations.osmfoundation.org/policies/tiles/)에 따라 HTTPS 기본 주소와 앱 식별자를 사용하고 웹 브라우저의 Referer 및 캐시를 유지합니다. 오프라인용 일괄 다운로드는 지원하지 않습니다. 대규모 배포 전에는 별도 타일 제공자를 검토하세요.
 
-[Open-Meteo](https://open-meteo.com/en/docs)에 선택한 좌표를 보내 날씨를 조회합니다. 같은 좌표의 진행 중인 요청은 공유하고 성공한 값만 5분간 메모리에서 재사용합니다. 출처는 [Open-Meteo, CC BY 4.0](https://open-meteo.com/en/terms)입니다. 검색어는 지오코딩 서비스로, 지도 범위에 해당하는 타일 번호는 지도 서버로 전송됩니다. 여행 메모와 사진은 전송하지 않습니다.
+[Open-Meteo](https://open-meteo.com/en/docs)에 선택한 좌표를 보내 날씨를 조회합니다. 같은 좌표의 진행 중인 요청은 공유하고 성공한 값만 5분간 메모리에서 재사용합니다. 출처는 [Open-Meteo, CC BY 4.0](https://open-meteo.com/en/terms)입니다. 검색어는 지오코딩 서비스로, 지도 범위에 해당하는 타일 번호는 지도 서버로 전송됩니다. 여행 메모와 사진은 연결한 json-server에만 저장합니다.
 
 실기기에서는 스마트폰에서 접근할 수 있는 서버 주소를 `API_BASE`에 지정합니다. HTTPS를 권장합니다. 개발용 HTTP 주소는 기기의 네트워크 정책에 따라 차단될 수 있습니다. 의존성 추가 후에는 앱을 완전히 종료하고 다시 빌드하세요.
 
@@ -59,7 +59,7 @@ C 안의 추억 카드 미리보기는 `TravelMemoryDialog`입니다. 별도 페
 
 ### 구현 내용
 
-A는 `FutureBuilder`로 GET 결과를 받고 `LoadingView`, `ErrorView`, `EmptyView`를 나눠 표시합니다. `LayoutBuilder`에서 창 너비가 600dp 이상이면 격자를 사용합니다. 검색과 즐겨찾기 필터, 그룹 안의 정렬도 현재 목록에 적용됩니다.
+A는 Provider의 `TripStore`에서 목록을 받아 `LoadingView`, `ErrorView`, `EmptyView`를 나눠 표시합니다. `LayoutBuilder`에서 창 너비가 600dp 이상이면 격자를 사용합니다. 검색과 즐겨찾기 필터, 그룹 안의 정렬도 현재 목록에 적용됩니다.
 
 B는 `TabBar`와 `TabBarView`로 정보와 기록을 구분했습니다. 계획 날짜는 `DatePicker`, 시간은 12시간 AM/PM `TimePicker`로 입력합니다. 미래 여행은 전체 여행 기간, 진행 중인 여행은 로컬 오늘부터 종료일까지 선택할 수 있습니다. 지난 날짜 계획의 내용은 바꿀 수 없지만 진행 중에는 완료 체크가 가능합니다. 종료 여행에서는 계획 영역을 숨깁니다.
 
@@ -69,7 +69,15 @@ B는 `TabBar`와 `TabBarView`로 정보와 기록을 구분했습니다. 계획 
 
 추억 카드는 종료 여행에서만 만듭니다. 심플·엽서·사진 콜라주 중 하나를 고르면 기존 여행 사진과 글로 미리보기를 구성하고, `RepaintBoundary`를 PNG로 내보냅니다. 기본 목적지 사진은 기존 외부 이미지 URL을 사용하며, 출처는 [assets/images/README.md](assets/images/README.md)에 있습니다.
 
-여행 서버는 GET `/items`, `/notes?itemId=`를 제공하며 세계 검색은 별도 API를 사용합니다. 여행·즐겨찾기·계획·상단 사진은 A가 가진 메모리를 공유합니다. 기록과 기록 사진은 현재 상세 화면 안에서만 유지됩니다. 상세를 닫고 다시 들어오면 기록은 GET 원본으로 돌아가고, 새로고침하면 공유 메모리 변경도 사라집니다.
+### 여행 저장과 복구
+
+앱을 열면 TripStore가 GET /items로 여행을 읽습니다. 추가는 POST, 수정과 즐겨찾기·계획·기록·사진 변경은 PUT, 삭제는 DELETE를 사용합니다. 저장 응답을 확인한 뒤에 목록, 상세, 방문 지도와 통계를 갱신합니다. 삭제 직후 실행 취소를 누르면 첨부 자료까지 복원됩니다. 연결이 끊겨 결과가 불확실할 때는 다시 제출하기 전에 새로고침하세요.
+
+처음 실행하면 예시 자료를 복사한 `mock_server/.data/trips.json`이 만들어집니다. 이 파일은 Git에서 제외합니다. 서버를 다시 켜고 앱을 완전히 종료했다가 열어 같은 여행의 제목, 즐겨찾기, 계획, 기록, 사진, 지도 위치가 유지되는지 확인하세요.
+
+웹은 파일 선택기, iOS와 Android는 image_picker로 선택한 사진을 읽습니다. 임시 경로는 저장하지 않습니다. 처리한 PNG를 Base64로 변환해 여행과 함께 서버에 저장합니다. 한 요청은 최대 48MiB입니다. 앱 전용 로컬 사본이나 오프라인 저장 기능은 없습니다.
+
+실기기에서는 같은 사설망의 Mac에서 `HOST=0.0.0.0 npm start`를 실행하고 `flutter run --dart-define=API_BASE=http://<Mac의 LAN 주소>:3000`으로 연결하세요. 이 서버는 로그인과 암호화를 제공하지 않습니다. 실습용 사진만 사용하고 공용망에 공개하지 마세요. [서버 사용법](mock_server/README.md)
 
 ## 4. 원칙 번호 추적 P01–P10 [권장]
 
@@ -86,6 +94,6 @@ B는 `TabBar`와 `TabBarView`로 정보와 기록을 구분했습니다. 계획 
 | P07 | 검색·필터·정렬, 기존 폼 재사용 |
 | P08 | 중복 사진 영역을 줄이고 여백 유지 |
 | P09 | GET 재시도, PNG 실패 안내 |
-| P10 | 날짜 제한과 메모리 초기화 안내 |
+| P10 | 날짜 제한과 서버 저장 안내 |
 
 `rg -n 'P09' lib`, `git log --oneline --grep='p09'`로 코드와 커밋을 찾을 수 있습니다. 발표자료의 번호도 여기에 맞춰 확인해야 합니다.

@@ -2,12 +2,13 @@
   "name": "mid-project-template-mock-server",
   "version": "1.0.0",
   "private": true,
-  "description": "Polarsteps v2 GET-only UI prototype",
+  "description": "Travel Booklet local trip server",
   "scripts": {
     "start": "node server.js",
     "mock": "node server.js"
   },
   "dependencies": {
+    "body-parser": "1.20.8",
     "json-server": "0.17.4"
   }
 }

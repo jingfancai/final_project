@@ -23,9 +23,10 @@ Widget _notePhoto(Uint8List bytes, {Key? key}) => ClipRRect(
 );
 
 class TravelNotesTimeline extends StatefulWidget {
-  const TravelNotesTimeline({super.key, required this.item, required this.load, this.now = DateTime.now, this.pickPhoto});
+  const TravelNotesTimeline({super.key, required this.item, required this.load, this.save, this.now = DateTime.now, this.pickPhoto});
   final Item Function() item;
   final NotesLoader load;
+  final Future<void> Function(List<Note>)? save;
   final DateTime Function() now;
   final TripPhotoPicker? pickPhoto;
   @override
@@ -61,9 +62,12 @@ class _TravelNotesTimelineState extends State<TravelNotesTimeline> {
         if (index < 0) return;
         updated[index] = result;
       }
-      // STATE: 기록/독립 사진 편집 → 현재 상세의 메모리 기록만, 서버 전송 없음.
+      await widget.save?.call(updated);
+      if (!mounted) return;
       _showNotes(Future.value(updated));
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('여행 기록이 반영되었습니다. 이 화면에서만 유지됩니다.')));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('여행 기록을 저장했어요.')));
+    } catch(e) {
+      if(mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('$e')));
     } finally { if (mounted) setState(() => _busy = false); }
   }
   Future<void> _remove(List<Note> notes, Note note) async {
@@ -72,13 +76,16 @@ class _TravelNotesTimelineState extends State<TravelNotesTimeline> {
     try {
       final confirmed = await showDialog<bool>(context: context, builder: (dialogContext) => AlertDialog(
         title: const Text('여행 기록 삭제'),
-        content: const Text('이 기록과 기록에 첨부한 사진을 삭제할까요? 이번 화면의 메모리에서만 삭제됩니다.'),
+        content: const Text('이 기록과 기록에 첨부한 사진을 삭제할까요?'),
         actions: [TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('취소')),
           FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('삭제'))],
       ));
       if (!mounted || confirmed != true || !_allowed) return;
-      // STATE: 기록 삭제 확인 → 해당 기록/독립 사진만 메모리에서 제거.
-      _showNotes(Future.value([...notes]..remove(note)));
+      final updated = [...notes]..remove(note);
+      await widget.save?.call(updated);
+      if(mounted) _showNotes(Future.value(updated));
+    } catch(e) {
+      if(mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('$e')));
     } finally { if (mounted) setState(() => _busy = false); }
   }
   @override
@@ -211,10 +218,9 @@ class _TravelNoteEditorState extends State<TravelNoteEditor> {
           if (_photo != null) TextButton.icon(key: const ValueKey('remove-note-photo'), onPressed: !_busy && allowed ? () => setState(() => _photo = null) : null,
             icon: const Icon(Icons.delete_outline), label: const Text('사진 삭제')),
         ]),
-        const SizedBox(height: 8), const Text('최대 1장 · 10MB 이하 · 업로드 없이 메모리에서만 유지', style: TextStyle(fontSize: 11, color: _muted)),
+        const SizedBox(height: 8), const Text('최대 1장 · 10MB 이하 · 저장 시 여행 서버로 전송', style: TextStyle(fontSize: 11, color: _muted)),
         if (!canPick) const Text('로컬 사진 선택은 웹 브라우저에서 사용할 수 있어요.', style: TextStyle(fontSize: 11, color: _muted)),
         if (!allowed) const Text('여행 날짜가 변경되어 기록을 수정할 수 없어요.'),
-        if (_busy) const LinearProgressIndicator(),
         if (_error != null) Padding(padding: const EdgeInsets.only(top: 10), child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error))),
       ]))),
       actions: [TextButton(onPressed: _busy ? null : () => Navigator.pop(context), child: const Text('취소')),
