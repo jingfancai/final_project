@@ -30,10 +30,12 @@ class ListScreen extends StatefulWidget {
     super.key,
     this.load = fetchItems,
     this.loadNotes = fetchNotes,
+    this.lookup = geocode,
   });
 
   final ItemsLoader load;
   final NotesLoader loadNotes;
+  final PlaceLookup lookup;
 
   @override
   State<ListScreen> createState() => _ListScreenState();
@@ -207,14 +209,15 @@ class _ListScreenState extends State<ListScreen> {
       builder: (_) => TripEditor(
         initialTitle: suggestion?.title,
         initialDestination: suggestion?.destination,
-        initialTags: suggestion == null ? const [] : [suggestion.theme],
+        initialPlace: suggestion?.place,
+        initialTags: suggestion == null || suggestion.theme.isEmpty ? const [] : [suggestion.theme],
         save: (item) => _change(item, create: true),
       ),
     );
   }
 
   Future<void> _recommendations() async {
-    final suggestion = await showDialog<TripSuggestion>(context: context, builder: (_) => const RecommendationsDialog());
+    final suggestion = await showDialog<TripSuggestion>(context: context, builder: (_) => RecommendationsDialog(lookup: widget.lookup));
     if (suggestion != null && mounted) await _addTrip(suggestion: suggestion);
   }
   Future<void> _recap() async {
@@ -466,7 +469,7 @@ class _ListScreenState extends State<ListScreen> {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'polarsteps',
+                            'Travel Booklet',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: Theme.of(context).textTheme.titleLarge
@@ -486,7 +489,7 @@ class _ListScreenState extends State<ListScreen> {
                               builder: (dialogContext) => AlertDialog(
                                 title: const Text('프로필 안내'),
                                 content: const Text(
-                                  '여행 UI 프로토타입입니다. 로그인·개인정보 기능은 제공하지 않습니다.',
+                                  '여행 변경 사항은 현재 세션에서만 유지됩니다. 로그인·개인정보 기능은 제공하지 않습니다.',
                                 ),
                                 actions: [
                                   TextButton(

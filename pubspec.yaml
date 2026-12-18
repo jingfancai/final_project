@@ -1,5 +1,5 @@
 name: mid_project_template
-description: "Polarsteps v2 — 여행 기록 UI 프로토타입 (UI만 구현, json-server GET)"
+description: "Travel Booklet v2 — 세계 여행지 검색과 여행 기록 관리"
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -34,7 +34,7 @@ dependencies:
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
-  # 추가 패키지는 http 하나뿐 — 다른 패키지를 넣기 전에 AGENTS.md를 다시 읽는다
+  provider: ^6.1.6
   http: ^1.6.0
 
 dev_dependencies:

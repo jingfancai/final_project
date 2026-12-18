@@ -7,9 +7,10 @@ import 'destinations.dart';
 
 /// The same form and input validation are used for creating and editing trips.
 class TripEditor extends StatefulWidget {
-  const TripEditor({super.key, this.item, this.initialTitle, this.initialDestination, this.initialTags = const [], required this.save});
+  const TripEditor({super.key, this.item, this.initialTitle, this.initialDestination, this.initialPlace, this.initialTags = const [], required this.save});
   final Item? item;
   final String? initialTitle;
+  final DestinationInfo? initialPlace;
   final String? initialDestination;
   final List<String> initialTags;
   final TripChange save;
@@ -69,6 +70,16 @@ class _TripEditorState extends State<TripEditor> {
     if (value != null && mounted) setState(() => controller.text = _iso(value));
   }
 
+  DestinationInfo? get _selection {
+    final original = widget.item?.destinationName ?? widget.initialDestination;
+    return _destination.text.trim() == original
+        ? widget.item?.selectedPlace ?? widget.initialPlace
+        : null;
+  }
+
+  DestinationInfo? get _place =>
+      _selection ?? resolveDestination(_destination.text);
+
   Item get _draft =>
       (widget.item ?? const Item(id: 0, title: '', subtitle: '', image: ''))
           .copyWith(startDate: _start.text.trim(), endDate: _end.text.trim());
@@ -88,7 +99,7 @@ class _TripEditorState extends State<TripEditor> {
     final original =
         widget.item ??
         Item(id: 0, title: '', subtitle: '', image: defaultTripPhoto);
-    final destination = resolveDestination(_destination.text);
+    final destination = _place;
     try {
       final saved = await widget.save(
         original.copyWith(
@@ -101,6 +112,7 @@ class _TripEditorState extends State<TripEditor> {
               .toList(),
           // Changing dates to future/invalid clears the review in the saved session.
           review: _reviewAllowed ? _review.text.trim() : '',
+          selectedPlace: _selection,
           destination: _destination.text.trim(),
           countryCode: destination?.countryCode ?? '',
           image: destination?.photoUrl ?? defaultTripPhoto,
@@ -178,9 +190,9 @@ class _TripEditorState extends State<TripEditor> {
                   child: Text(
                     _destination.text.trim().isEmpty
                         ? '도시 이름을 입력하면 국가를 자동으로 인식해요.'
-                        : resolveDestination(_destination.text) == null
+                        : _place == null
                         ? '국가를 인식하지 못했어요. 도시 이름을 확인해 주세요. 방문 국가 통계에서 제외됩니다.'
-                        : '자동 인식 국가: ${resolveDestination(_destination.text)!.countryName}',
+                        : '자동 인식 국가: ${_place!.countryName}',
                     key: const ValueKey('destination-country'),
                     style: const TextStyle(
                       fontSize: 12,

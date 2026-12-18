@@ -140,10 +140,18 @@ class _TravelPlansSectionState extends State<TravelPlansSection> {
         decoration: BoxDecoration(color: const Color(0xFFE4EFEB), borderRadius: BorderRadius.circular(10)),
         child: Text(formatPlanTime(plan.time), style: const TextStyle(color: _teal, fontWeight: FontWeight.w800, fontSize: 12)));
       final content = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        CheckboxListTile(contentPadding: EdgeInsets.zero, dense: true,
-          title: Text(plan.completed ? '완료' : '완료 표시', style: const TextStyle(color: _teal, fontSize: 12)),
-          value: plan.completed,
-          onChanged: !_busy && canEditTravelPlans(widget.item(), widget.now()) ? (value) => _toggle(plan, value ?? false) : null),
+        Material(
+          type: MaterialType.transparency,
+          child: CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            dense: true,
+            title: Text(plan.completed ? '완료' : '완료 표시', style: const TextStyle(color: _teal, fontSize: 12)),
+            value: plan.completed,
+            onChanged: !_busy && canEditTravelPlans(widget.item(), widget.now())
+                ? (value) => _toggle(plan, value ?? false)
+                : null,
+          ),
+        ),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Icon(Icons.place_outlined, size: 19, color: _teal), const SizedBox(width: 6),
           Expanded(child: Text(plan.place, style: const TextStyle(color: _ink, fontSize: 16, fontWeight: FontWeight.w700))),

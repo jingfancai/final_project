@@ -20,6 +20,7 @@ class Item {
     this.tags = const [],
     this.review = '',
     this.photos = const [],
+    this.selectedPlace,
     this.destination = '',
     this.countryCode = '',
     this.startDate = '',
@@ -31,6 +32,7 @@ class Item {
   final int id;
   final String title;
   final String _subtitle;
+  final DestinationInfo? selectedPlace;
   final String destination;
   final String countryCode;
   final String startDate;
@@ -49,7 +51,8 @@ class Item {
   String get destinationName => destination.trim().isNotEmpty
       ? destination.trim()
       : (_subtitle.contains('·') ? _subtitle.split('·').last.trim() : '');
-  DestinationInfo? get destinationInfo => resolveDestination(destinationName);
+  DestinationInfo? get destinationInfo =>
+      selectedPlace ?? resolveDestination(destinationName);
   String get inferredCountryCode => destinationInfo?.countryCode ?? '';
   String get photoUrl => destinationInfo?.photoUrl ?? defaultTripPhoto;
 
@@ -59,6 +62,7 @@ class Item {
     String? review,
     List<Uint8List>? photos,
     String? title,
+    DestinationInfo? selectedPlace,
     String? destination,
     String? countryCode,
     String? image,
@@ -76,6 +80,10 @@ class Item {
     photos: photos == null
         ? this.photos
         : List.unmodifiable(photos.take(maxTripPhotos)),
+    selectedPlace: selectedPlace ??
+        (destination == null || destination == this.destination
+            ? this.selectedPlace
+            : null),
     destination: destination ?? this.destination,
     countryCode: countryCode ?? this.countryCode,
     startDate: startDate ?? this.startDate,
