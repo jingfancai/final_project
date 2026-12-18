@@ -72,13 +72,13 @@ void main() {
     Future<void> choose() async {
       await t.tap(find.byKey(const ValueKey('open-recommendations')));
       await t.pumpAndSettle();
-      expect(find.text('추천 여행지 50곳'), findsOneWidget);
+      expect(find.byKey(const ValueKey('destination-count')), findsNothing);
       await t.enterText(find.byKey(const ValueKey('destination-search')), 'zzzz-no-city');
       await t.pumpAndSettle();
       expect(find.text('검색 결과 0개'), findsOneWidget);
       await t.tap(find.byTooltip('검색 지우기'));
       await t.pumpAndSettle();
-      expect(find.text('추천 여행지 50곳'), findsOneWidget);
+      expect(find.byKey(const ValueKey('destination-count')), findsNothing);
       await t.enterText(find.byKey(const ValueKey('destination-search')), 'Korea Seoul');
       await t.pumpAndSettle();
       expect(find.text('검색 결과 1개'), findsOneWidget);

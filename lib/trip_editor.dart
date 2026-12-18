@@ -2,6 +2,8 @@
 // A-11 TripEditor · 여행 추가 · P05
 import 'package:flutter/material.dart';
 import 'models.dart';
+import 'place_info.dart';
+import 'screens/e_recommendations_dialog.dart';
 import 'trip_insights.dart';
 import 'destinations.dart';
 
@@ -29,6 +31,24 @@ class _TripEditorState extends State<TripEditor> {
   late final TextEditingController _review;
   bool _saving = false;
   String? _error;
+  TripSuggestion? _picked;
+
+  Future<void> _changePlace() async {
+    final next = await showDialog<TripSuggestion>(
+      context: context,
+      builder: (_) => const RecommendationsDialog(),
+    );
+    if (!mounted || next == null) return;
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() {
+      final oldTitle = _picked?.title ?? widget.initialTitle;
+      if (_title.text.isEmpty || _title.text == oldTitle) {
+        _title.text = next.title;
+      }
+      _picked = next;
+      _destination.text = next.destination;
+    });
+  }
 
   String _iso(DateTime value) => value.toIso8601String().substring(0, 10);
 
@@ -71,6 +91,10 @@ class _TripEditorState extends State<TripEditor> {
   }
 
   DestinationInfo? get _selection {
+    final picked = _picked;
+    if (picked != null) {
+      return _destination.text.trim() == picked.destination ? picked.place : null;
+    }
     final original = widget.item?.destinationName ?? widget.initialDestination;
     return _destination.text.trim() == original
         ? widget.item?.selectedPlace ?? widget.initialPlace
@@ -182,6 +206,11 @@ class _TripEditorState extends State<TripEditor> {
                   'trip-destination',
                   '목적지',
                   _destination,
+                  suffix: IconButton(
+                    tooltip: '세계 여행지 검색',
+                    icon: const Icon(Icons.travel_explore),
+                    onPressed: _saving ? null : _changePlace,
+                  ),
                   // STATE: 목적지 → 자동 인식 국가·안내문 (추가 입력 불필요)
                   onChanged: (_) => setState(() {}),
                 ),
@@ -200,6 +229,11 @@ class _TripEditorState extends State<TripEditor> {
                     ),
                   ),
                 ),
+                if (_place case final place? when place.hasCoordinates)
+                  PlaceInfo(
+                    place: place,
+                    status: widget.item == null ? TripStatus.upcoming : tripStatus(_draft, DateTime.now()),
+                  ),
                 _field(
                   'trip-start',
                   '출발 날짜 (YYYY-MM-DD)',

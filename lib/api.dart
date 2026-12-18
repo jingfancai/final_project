@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 
 import 'destinations.dart';
 import 'models.dart';
+import 'weather.dart';
 
 const _apiBaseOverride = String.fromEnvironment('API_BASE');
 
@@ -180,4 +181,61 @@ Future<List<DestinationInfo>> geocode(
     );
   }
   return places.values.toList();
+}
+
+typedef WeatherPoint = ({double lat, double lon});
+
+/// One request per coordinate pair, including concurrent editor/detail cards.
+class WeatherService {
+  WeatherService({http.Client? client}) : _client = client ?? http.Client();
+  final http.Client _client;
+  final _pending = <WeatherPoint, Future<Weather?>>{};
+  final _cache = <WeatherPoint, ({DateTime at, Weather value})>{};
+
+  Future<Weather?> load(WeatherPoint point, {bool refresh = false}) {
+    if (!point.lat.isFinite ||
+        !point.lon.isFinite ||
+        point.lat.abs() > 90 ||
+        point.lon.abs() > 180) {
+      return Future.error(const ApiException('좌표를 확인해 주세요.'));
+    }
+    final active = _pending[point];
+    if (active != null) return active;
+    final now = DateTime.now();
+    _cache.removeWhere(
+      (_, entry) => now.difference(entry.at) >= const Duration(minutes: 5),
+    );
+    if (refresh) _cache.remove(point);
+    final hit = _cache[point];
+    if (hit != null) return Future.value(hit.value);
+    return _pending[point] = _fetch(point).whenComplete(() {
+      _pending.remove(point);
+    });
+  }
+
+  Future<Weather?> _fetch(WeatherPoint point) async {
+    final uri = Uri.https('api.open-meteo.com', '/v1/forecast', {
+      'latitude': point.lat.toString(),
+      'longitude': point.lon.toString(),
+      'current':
+          'temperature_2m,apparent_temperature,weather_code,relative_humidity_2m,wind_speed_10m',
+      'daily': 'temperature_2m_max,temperature_2m_min,weather_code',
+      'forecast_days': '${Weather.maxForecastDays + 1}',
+      'timezone': 'auto',
+      'wind_speed_unit': 'kmh',
+      'temperature_unit': 'celsius',
+    });
+    final response = await _client.get(uri).timeout(const Duration(seconds: 8));
+    if (response.statusCode != 200) {
+      throw ApiException('날씨 요청 실패 (HTTP ${response.statusCode})');
+    }
+    final value = Weather.parse(jsonDecode(utf8.decode(response.bodyBytes)));
+    if (value != null) {
+      if (_cache.length >= 32) _cache.remove(_cache.keys.first);
+      _cache[point] = (at: DateTime.now(), value: value);
+    }
+    return value;
+  }
+
+  void dispose() => _client.close();
 }
