@@ -135,3 +135,7 @@ B는 `TabBar`와 `TabBarView`로 정보와 기록을 구분했습니다. 계획 
 | P10 | 날짜 제한과 서버 저장 안내 |
 
 `rg -n 'P09' lib`, `git log --oneline --grep='p09'`로 코드와 커밋을 찾을 수 있습니다. 발표자료의 번호도 여기에 맞춰 확인해야 합니다.
+
+## Phase 6 회귀 검사
+
+프로젝트 루트에서 `bash tool/phase6.sh`를 실행한다. 서버 테스트와 Flutter 연동 검사는 임시 데이터로 진행한다. iOS 빌드에는 Xcode가 필요하다. [실행 결과와 미확인 항목](docs/test_report.md)을 확인한다.

@@ -36,7 +36,7 @@ class ApiException implements Exception {
 class TripApi {
   TripApi({http.Client? client, String? base})
     : _client = client ?? http.Client(),
-      _base = base ?? apiBase;
+      _base = (base ?? apiBase).trim().replaceFirst(RegExp(r'/+$'), '');
 
   final http.Client _client;
   final String _base;

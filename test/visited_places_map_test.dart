@@ -174,7 +174,10 @@ void main() {
           findsOneWidget,
         );
       }
-      expect(find.descendant(of: dialog, matching: find.text('• Trip 3')), findsNothing);
+      expect(
+        find.descendant(of: dialog, matching: find.text('• Trip 3')),
+        findsNothing,
+      );
       expect(
         find.descendant(of: dialog, matching: find.text('• Trip 4')),
         findsNothing,
@@ -188,12 +191,29 @@ void main() {
       expect(dialog, findsNothing);
       await t.tapAt(t.getCenter(find.byKey(osakaMarker)));
       await t.pumpAndSettle();
-      expect(find.descendant(of: find.byType(AlertDialog), matching: find.text('오사카 · 일본')), findsOneWidget);
-      expect(find.descendant(of: find.byType(AlertDialog), matching: find.text('도쿄 · 일본')), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('오사카 · 일본'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('도쿄 · 일본'),
+        ),
+        findsNothing,
+      );
       for (final id in [3, 6]) {
-        expect(find.descendant(of: find.byType(AlertDialog), matching: find.text('• Trip $id')), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(AlertDialog),
+            matching: find.text('• Trip $id'),
+          ),
+          findsOneWidget,
+        );
       }
-
     },
   );
 

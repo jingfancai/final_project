@@ -11,7 +11,6 @@
 // B-10 TripPhotoGallery · 여행 사진 슬라이드 · P03 · P06
 // B-12 TravelPlansSection · 여행 일정 카드 · P01 · P03
 import 'dart:async';
-import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../api.dart';

@@ -66,7 +66,10 @@ class _ListScreenState extends State<ListScreen> {
     var day = DateUtils.dateOnly(DateTime.now());
     _dayCheck = Timer.periodic(const Duration(minutes: 1), (_) {
       final today = DateUtils.dateOnly(DateTime.now());
-      if (day != today) setState(() => day = today);
+      if (day != today) {
+        day = today;
+        _store.refreshCalendar();
+      }
     });
   }
 

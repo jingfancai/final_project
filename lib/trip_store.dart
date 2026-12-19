@@ -17,6 +17,12 @@ class TripStore extends ChangeNotifier {
       _rows[id] ?? (throw const ApiException('여행을 찾을 수 없어요.'));
   TripHistory? _history;
   int skippedRecords = 0;
+  // All tabs share the home calendar timer, even while home is offstage.
+  void refreshCalendar() {
+    _history = null;
+    _emit();
+  }
+
   TripHistory get history {
     final today = DateTime.now();
     final cached = _history;

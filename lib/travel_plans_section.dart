@@ -55,8 +55,9 @@ class _TravelPlansSectionState extends State<TravelPlansSection> {
     if (!_editable ||
         _busy ||
         (original != null &&
-            !canEditTravelPlan(original, widget.item(), widget.now())))
+            !canEditTravelPlan(original, widget.item(), widget.now()))) {
       return;
+    }
     setState(() => _busy = true);
     try {
       final plan = await showDialog<TravelPlan>(
@@ -101,8 +102,9 @@ class _TravelPlansSectionState extends State<TravelPlansSection> {
   Future<void> _delete(TravelPlan plan) async {
     if (!_editable ||
         _busy ||
-        !canEditTravelPlan(plan, widget.item(), widget.now()))
+        !canEditTravelPlan(plan, widget.item(), widget.now())) {
       return;
+    }
     setState(() => _busy = true);
     try {
       final confirmed = await showDialog<bool>(
