@@ -20,7 +20,7 @@ class LoadingView extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (skeleton) ...[
-            for (final width in [220.0, 148.0])
+            for (final width in [220.0, 148.0, 104.0])
               Container(
                 height: 14,
                 width: width,
@@ -65,10 +65,13 @@ class ErrorView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.wifi_off_outlined,
-              size: 40,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            CircleAvatar(
+              radius: 26,
+              backgroundColor: Theme.of(
+                context,
+              ).colorScheme.surfaceContainerHighest,
+              foregroundColor: Theme.of(context).colorScheme.onSurface,
+              child: const Icon(Icons.wifi_off_outlined, size: 25),
             ),
             const SizedBox(height: 12),
             Text(title, style: Theme.of(context).textTheme.titleMedium),
@@ -103,10 +106,13 @@ class EmptyView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.inbox_outlined,
-              size: 40,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            CircleAvatar(
+              radius: 26,
+              backgroundColor: Theme.of(
+                context,
+              ).colorScheme.surfaceContainerHighest,
+              foregroundColor: Theme.of(context).colorScheme.onSurface,
+              child: const Icon(Icons.inbox_outlined, size: 25),
             ),
             const SizedBox(height: 12),
             Text(message, textAlign: TextAlign.center),

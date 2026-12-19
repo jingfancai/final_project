@@ -104,7 +104,7 @@ void main() {
       await fill(t, 'trip-end', '2000-03-05');
       await tap(t, find.text('저장'));
       expect(find.text('Changed'), findsWidgets);
-      expect(find.textContaining('Paris'), findsOneWidget);
+      expect(find.text('파리 · 프랑스\n2000.03.01 – 03.05'), findsOneWidget);
       await tap(t, find.byType(BackButton));
       expect(find.text('Changed'), findsOneWidget);
       expect(find.text('방문 국가 2개'), findsOneWidget);
@@ -120,7 +120,7 @@ void main() {
     await tap(t, find.byType(FloatingActionButton));
     await fill(t, 'trip-title', 'New trip');
     await fill(t, 'trip-destination', 'Paris');
-    await tap(t, find.text('여행 추가'));
+    await tap(t, find.text('저장'));
     await tap(t, find.byKey(const ValueKey('trip-search')));
     await fill(t, 'trip-search', 'New trip');
     expect(
@@ -134,7 +134,7 @@ void main() {
     await tap(t, find.byType(FloatingActionButton));
     await fill(t, 'trip-title', 'New trip two');
     await fill(t, 'trip-destination', 'Osaka');
-    await tap(t, find.text('여행 추가'));
+    await tap(t, find.text('저장'));
     expect(find.byKey(const ValueKey('delete--1')), findsOneWidget);
     expect(find.byKey(const ValueKey('delete--2')), findsOneWidget);
     expect(find.text('전체 기록 4'), findsOneWidget);

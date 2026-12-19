@@ -117,64 +117,48 @@ void main() {
     },
   );
 
-  testWidgets(
-    'new past trip accepts optional review and deduplicated tags in memory',
-    (t) async {
-      Item? result;
-      await editor(
-        t,
-        save: (item) async {
-          result = item;
-          return item;
-        },
-      );
-      expect(
-        t
-            .widget<TextFormField>(find.byKey(const ValueKey('trip-review')))
-            .enabled,
-        isFalse,
-      );
-      await fill(t, 'trip-title', 'New trip');
-      await fill(t, 'trip-destination', 'Tokyo');
-      await fill(t, 'trip-start', '2000-01-01');
-      await fill(t, 'trip-end', '2000-01-03');
-      await fill(t, 'trip-tags', ' 휴가, 맛집，휴가, ');
-      await fill(t, 'trip-review', '모든 감상을 남겨요.');
-      await t.tap(find.text('여행 추가'));
-      await t.pumpAndSettle();
-      expect(result!.tags, ['휴가', '맛집']);
-      expect(result!.review, '모든 감상을 남겨요.');
-    },
-  );
+  testWidgets('new trip accepts tags without a review field', (t) async {
+    Item? result;
+    await editor(
+      t,
+      save: (item) async {
+        result = item;
+        return item;
+      },
+    );
+    expect(find.byKey(const ValueKey('trip-review')), findsNothing);
+    await fill(t, 'trip-title', 'New trip');
+    await fill(t, 'trip-destination', 'Tokyo');
+    await fill(t, 'trip-start', '2000-01-01');
+    await fill(t, 'trip-end', '2000-01-03');
+    await fill(t, 'trip-tags', ' 휴가, 맛집，휴가, ');
+    expect(find.text('여행 후기'), findsNothing);
+    await t.tap(find.text('저장'));
+    await t.pumpAndSettle();
+    expect(result!.tags, ['휴가', '맛집']);
+    expect(result!.review, isEmpty);
+  });
+
+  testWidgets('future trips can edit tags without a review field', (t) async {
+    Item? result;
+    await editor(
+      t,
+      item: trip(1, start: '2100-01-01', end: '2100-01-03', tags: ['old']),
+      save: (item) async {
+        result = item;
+        return item;
+      },
+    );
+    expect(find.byKey(const ValueKey('trip-review')), findsNothing);
+    await fill(t, 'trip-tags', '');
+    await t.tap(find.text('저장'));
+    await t.pumpAndSettle();
+    expect(result!.tags, isEmpty);
+    expect(result!.review, isEmpty);
+  });
 
   testWidgets(
-    'future trips can edit and remove tags while review stays disabled',
-    (t) async {
-      Item? result;
-      await editor(
-        t,
-        item: trip(1, start: '2100-01-01', end: '2100-01-03', tags: ['old']),
-        save: (item) async {
-          result = item;
-          return item;
-        },
-      );
-      expect(
-        t
-            .widget<TextFormField>(find.byKey(const ValueKey('trip-review')))
-            .enabled,
-        isFalse,
-      );
-      await fill(t, 'trip-tags', '');
-      await t.tap(find.text('저장'));
-      await t.pumpAndSettle();
-      expect(result!.tags, isEmpty);
-      expect(result!.review, isEmpty);
-    },
-  );
-
-  testWidgets(
-    'ongoing trip can edit review and tags; future date changes warn and clear review',
+    'rescheduling preserves a saved review without exposing its editor',
     (t) async {
       Item? result;
       final today = iso(DateTime.now());
@@ -186,29 +170,60 @@ void main() {
           return item;
         },
       );
-      expect(
-        t
-            .widget<TextFormField>(find.byKey(const ValueKey('trip-review')))
-            .enabled,
-        isTrue,
-      );
+      expect(find.byKey(const ValueKey('trip-review')), findsNothing);
       await fill(t, 'trip-tags', 'new');
-      await fill(t, 'trip-review', 'edited');
       await fill(t, 'trip-end', '2100-01-03');
       await fill(t, 'trip-start', '2100-01-01');
-      expect(
-        t
-            .widget<TextFormField>(find.byKey(const ValueKey('trip-review')))
-            .enabled,
-        isFalse,
-      );
-      expect(find.text('예정된 날짜로 저장하면 기존 후기는 저장되지 않아요.'), findsOneWidget);
+      expect(find.byKey(const ValueKey('trip-review')), findsNothing);
+      expect(find.text('여행 후기'), findsNothing);
       await t.tap(find.text('저장'));
       await t.pumpAndSettle();
       expect(result!.tags, ['new']);
-      expect(result!.review, '');
+      expect(result!.review, 'old');
     },
   );
+
+  testWidgets('detail review keeps draft on failure and retries', (t) async {
+    size(t, const Size(500, 1500));
+    var calls = 0;
+    await t.pumpWidget(
+      MaterialApp(
+        home: DetailScreen(
+          item: trip(1, review: 'old'),
+          loadNotes: (_) async => [],
+          save: (item) async {
+            if (++calls == 1) throw Exception('offline');
+            return item;
+          },
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    await t.tap(find.text('후기 수정'));
+    await t.pumpAndSettle();
+    await fill(t, 'trip-review', '  ');
+    await t.tap(find.text('후기 저장'));
+    await t.pumpAndSettle();
+    expect(calls, 0);
+    await fill(t, 'trip-review', 'new review');
+    await t.tap(find.text('후기 저장'));
+    await t.pumpAndSettle();
+    expect(find.text('후기를 변경하지 못했어요. 다시 시도해 주세요.'), findsOneWidget);
+    expect(
+      t
+          .widget<TextFormField>(find.byKey(const ValueKey('trip-review')))
+          .controller!
+          .text,
+      'new review',
+    );
+    await t.tap(find.text('후기 저장'));
+    await t.pumpAndSettle();
+    expect(
+      t.widget<Text>(find.byKey(const ValueKey('detail-review'))).data,
+      'new review',
+    );
+    expect(calls, 2);
+  });
 
   testWidgets('B displays full review and all tags while A has no review', (
     t,
@@ -282,7 +297,7 @@ void main() {
       final card = find.byType(TravelMemoryCard);
       for (final value in [
         'Trip 1',
-        items.first.subtitle,
+        '2000.01.01 – 01.03 · Tokyo',
         'food',
         'rest',
         'Full review',
@@ -316,8 +331,17 @@ void main() {
     await t.tap(find.byTooltip('여행 정보 수정'));
     await t.pumpAndSettle();
     await fill(t, 'trip-tags', '새 태그');
-    await fill(t, 'trip-review', '수정한 전체 후기');
     await t.tap(find.text('저장'));
+    await t.pumpAndSettle();
+    final write = find.byKey(const ValueKey('write-review'));
+    await t.ensureVisible(write);
+    await t.pumpAndSettle();
+    await t.tap(write);
+    await t.pumpAndSettle();
+    await fill(t, 'trip-review', '수정한 전체 후기');
+    await t.ensureVisible(find.text('후기 저장'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('후기 저장'));
     await t.pumpAndSettle();
     expect(
       t.widget<Text>(find.byKey(const ValueKey('detail-review'))).data,

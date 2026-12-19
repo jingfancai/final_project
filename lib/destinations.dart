@@ -169,14 +169,61 @@ String get defaultTripPhoto => _loaded.defaultPhotoUrl;
 DestinationInfo? resolveDestination(String value) => _loaded.resolve(value);
 
 
+// 도시 공통 태그 대신 추천 목록에 보여 줄 대표 테마를 정한다.
+String recommendationTheme(DestinationInfo place) {
+  if (place.themes.contains('자연')) return '자연';
+  const urban = {
+    'seoul',
+    'tokyo',
+    'osaka',
+    'shanghai',
+    'london',
+    'berlin',
+    'melbourne',
+  };
+  if (urban.contains(place.cityId)) return '도시';
+  return place.themes.contains('문화') ? '문화' : '도시';
+}
+
+String destinationLabel(DestinationInfo place, bool english) =>
+    english ? place.aliases.first : place.cityName;
+
+List<DestinationInfo> orderedPlaces(
+  Iterable<DestinationInfo> places, {
+  bool english = false,
+}) {
+  final preferred = english ? RegExp(r'^[a-z]') : RegExp(r'^[가-힣]');
+  String key(DestinationInfo place) {
+    final name = destinationLabel(place, english).toLowerCase();
+    return "${preferred.hasMatch(name) ? 0 : 1}$name";
+  }
+
+  return places.toList()..sort((a, b) {
+    final order = key(a).compareTo(key(b));
+    if (order != 0) return order;
+    return '${a.countryCode}/${a.region}/${a.cityKey}/${a.geoId}'.compareTo(
+      '${b.countryCode}/${b.region}/${b.cityKey}/${b.geoId}',
+    );
+  });
+}
+
 List<DestinationInfo> searchDestinations({String query = '', String? theme}) {
   final terms = _normalize(query).split(' ').where((term) => term.isNotEmpty);
   return _loaded.entries.where((entry) {
-    if (entry.cityId == null || (theme != null && !entry.themes.contains(theme))) return false;
-    final text = _normalize([
-      ...entry.aliases, entry.countryCode, entry.countryName,
-      ...entry.countryNames, ...entry.themes, ...entry.keywords,
-    ].join(' '));
+    if (entry.cityId == null ||
+        (theme != null && recommendationTheme(entry) != theme)) {
+      return false;
+    }
+    final text = _normalize(
+      [
+        ...entry.aliases,
+        entry.countryCode,
+        entry.countryName,
+        ...entry.countryNames,
+        ...entry.themes,
+        ...entry.keywords,
+      ].join(' '),
+    );
     return terms.every(text.contains);
   }).toList();
 }

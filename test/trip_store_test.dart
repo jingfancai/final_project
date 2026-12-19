@@ -69,7 +69,7 @@ void main() {
       await first.save(trip, create: true);
       final bytes = Uint8List.fromList([1, 2, 3]);
       await first.save(
-        trip.copyWith(favorite: true, photos: [bytes]),
+        trip.copyWith(favorite: true, photos: List.filled(10, bytes)),
         notes: [
           Note(id: 1, itemId: 81, text: '메모', date: '2026-01-02', photo: bytes),
         ],
@@ -88,7 +88,8 @@ void main() {
       expect(second.loadError, isNull);
       final r = second.record(81);
       expect(r.item.favorite, isTrue);
-      expect(r.item.photos.single, bytes);
+      expect(r.item.photos, hasLength(10));
+      expect(r.item.photos, everyElement(equals(bytes)));
       expect(r.notes.single.photo, bytes);
       expect(r.plans.single.completed, isTrue);
       final today = DateTime(2026, 1, 4);
@@ -191,7 +192,7 @@ void main() {
       await fill('trip-destination', 'zz-unknown-zz');
       await fill('trip-start', '2026-05-03');
       await fill('trip-end', '2026-05-02');
-      await t.tap(find.text('여행 추가'));
+      await t.tap(find.text('저장'));
       await t.pumpAndSettle();
       expect(find.text('필수 항목입니다.'), findsOneWidget);
       expect(find.text('세계 여행지 검색에서 목적지를 선택해 주세요.'), findsOneWidget);

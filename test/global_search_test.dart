@@ -36,6 +36,21 @@ Future<List<DestinationInfo>> search(Object body) =>
     geocode(' Springfield ', client: fixture(body));
 
 void main() {
+  test('English lookup requests English names and preserves IDs', () async {
+    final client = MockClient((request) async {
+      expect(request.url.queryParameters['language'], 'en');
+      return http.Response.bytes(
+        utf8.encode(
+          jsonEncode({
+            'results': [city(2, 'B'), city(1, 'A')],
+          }),
+        ),
+        200,
+      );
+    });
+    final result = await geocode('Springfield', client: client, english: true);
+    expect(orderedPlaces(result, english: true).map((p) => p.geoId), [1, 2]);
+  });
   testWidgets('empty Chinese query results retry using the English alias', (
     t,
   ) async {
@@ -224,9 +239,9 @@ void main() {
       await t.tap(button);
       await t.pumpAndSettle();
       expect(find.text('자동 인식 국가: 미국'), findsOneWidget);
-      await t.tap(find.text('여행 추가'));
+      await t.tap(find.text('저장'));
       await t.pumpAndSettle();
-      expect(find.text('Springfield, B, 미국 여행'), findsOneWidget);
+      expect(find.text('Springfield 여행'), findsOneWidget);
     },
   );
 }

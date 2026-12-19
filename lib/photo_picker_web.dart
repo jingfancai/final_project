@@ -27,7 +27,7 @@ Future<List<Uint8List>> pickTripPhotos({required int limit}) async {
         final count =
             files?.getProperty<JSNumber>('length'.toJS).toDartInt ?? 0;
         if (count > limit) {
-          throw PhotoSelectionException('사진은 $limit장까지 선택해 주세요. 여행당 최대 5장이에요.');
+          throw PhotoSelectionException('사진은 $limit장까지 선택해 주세요.');
         }
         final photos = <Uint8List>[];
         for (var index = 0; index < count; index++) {

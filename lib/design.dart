@@ -78,6 +78,23 @@ abstract final class Booklet {
       colorScheme: scheme,
       scaffoldBackgroundColor: paper,
       dividerColor: line,
+      iconTheme: IconThemeData(color: ink, size: 22),
+      datePickerTheme: DatePickerThemeData(
+        shape: shape,
+        backgroundColor: paper,
+        headerForegroundColor: ink,
+      ),
+      timePickerTheme: TimePickerThemeData(
+        shape: shape,
+        backgroundColor: paper,
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          shape: shape,
+          side: BorderSide(color: line),
+          minimumSize: const Size(44, 44),
+        ),
+      ),
       fontFamily: 'Inter',
       fontFamilyFallback: const [
         'Pretendard',
@@ -114,6 +131,11 @@ abstract final class Booklet {
       cardTheme: CardThemeData(color: card, elevation: 0, shape: shape),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
+        errorMaxLines: 3,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 15,
+        ),
         fillColor: scheme.surfaceContainerHighest,
         border: field,
         focusedBorder: field.copyWith(borderSide: BorderSide(color: brand)),
@@ -204,7 +226,7 @@ Future<void> showAppearance(BuildContext context) => showModalBottomSheet<void>(
               ),
             ),
             const SizedBox(height: 16),
-            const Text('여행과 사진은 연결한 여행 서버에 저장돼요. 개인 정보가 담긴 사진은 올리지 마세요.'),
+            const Text('사진은 서버에 저장돼요. 개인정보가 담긴 사진은 피해주세요.'),
           ],
         ),
       ),

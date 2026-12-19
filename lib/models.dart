@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 import 'destinations.dart';
 
-const maxTripPhotos = 5;
+const maxTripPhotos = 10;
 
 // 여행 데이터 — 구조화된 필드와 기존 subtitle 데이터를 함께 지원한다.
 // 형식이 틀린 항목은 null을 돌려준다 → 목록에서 빠질 뿐 앱이 멈추지 않는다 (Dart 3 패턴 매칭).
@@ -57,6 +57,41 @@ class Item {
       selectedPlace ?? resolveDestination(destinationName);
   String get inferredCountryCode => destinationInfo?.countryCode ?? '';
   String get photoUrl => destinationInfo?.photoUrl ?? defaultTripPhoto;
+
+  // 예전 자동 제목만 줄인다. 저장된 제목과 검색용 지명은 그대로 둔다.
+  String get displayTitle {
+    final place = selectedPlace;
+    if (place == null || title != '$destination 여행') return title;
+    return '${place.cityName} 여행';
+  }
+
+  String get displayLocation {
+    final place = selectedPlace;
+    if (place == null) return destinationName;
+    return {
+      place.cityName,
+      place.countryName,
+    }.where((v) => v.isNotEmpty).join(' · ');
+  }
+
+  String get compactDates {
+    if (startDate.isEmpty || endDate.isEmpty) {
+      return subtitle.split('·').first.trim();
+    }
+    final start = startDate.replaceAll('-', '.');
+    final end = endDate.replaceAll('-', '.');
+    if (start == end) return start;
+    final sameYear =
+        start.length == 10 &&
+        end.length == 10 &&
+        start.substring(0, 4) == end.substring(0, 4);
+    return '$start – ${sameYear ? end.substring(5) : end}';
+  }
+
+  String get displayCaption => [
+    compactDates,
+    displayLocation,
+  ].where((v) => v.isNotEmpty).toSet().join(' · ');
 
   Item copyWith({
     int? id,

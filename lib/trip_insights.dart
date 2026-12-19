@@ -74,7 +74,7 @@ List<Item> selectTrips(
 }) {
   final terms = query.trim().toLowerCase().split(RegExp(r'\s+'));
   final selected = items.where((item) {
-    final text = '${item.title} ${item.subtitle} ${item.tags.join(' ')}'
+    final text = '${item.title} ${item.displayTitle} ${item.subtitle} ${item.tags.join(' ')}'
         .toLowerCase();
     return !item.deleted &&
         (!favoritesOnly || favorites.contains(item.id)) &&
@@ -83,7 +83,7 @@ List<Item> selectTrips(
   selected.sort((a, b) {
     int order;
     if (sort == TripSort.title) {
-      order = a.title.toLowerCase().compareTo(b.title.toLowerCase());
+      order = a.displayTitle.toLowerCase().compareTo(b.displayTitle.toLowerCase());
     } else {
       final aDate = TripDates.fromItem(a)?.start;
       final bDate = TripDates.fromItem(b)?.start;
@@ -202,6 +202,6 @@ bool canCreateMemory(Item item, DateTime today) =>
 
 String reviewRestriction(Item item, DateTime today) =>
     tripStatus(item, today) == TripStatus.upcoming
-    ? '예정된 여행은 태그만 관리할 수 있어요. 후기는 여행 시작 후 작성해 주세요.'
+    ? '여행을 시작하면 후기를 쓸 수 있어요.'
     : '올바른 여행 날짜를 입력하면 후기 작성 가능 여부를 확인할 수 있어요.';
 const memoryRestriction = '여행이 종료된 후 추억 카드를 만들 수 있어요.';

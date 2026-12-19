@@ -10,6 +10,23 @@ class DestinationSearch extends ChangeNotifier {
   int _generation = 0;
   String query = '';
   String theme = '전체';
+  bool english = false;
+
+  void changeOrder(bool useEnglish) {
+    if (english == useEnglish) return;
+    english = useEnglish;
+    if (query.isNotEmpty && theme == '전체' && lookup == geocode) {
+      update(query, theme);
+    } else {
+      notifyListeners();
+    }
+  }
+
+  Future<List<DestinationInfo>> _search(String name) =>
+      english && lookup == geocode
+      ? geocode(name, english: true)
+      : lookup(name);
+
   bool loading = false;
   bool failed = false;
   String? validation;
@@ -47,12 +64,12 @@ class DestinationSearch extends ChangeNotifier {
   Future<void> _run(int generation) async {
     try {
       final input = query;
-      var matches = await lookup(input);
+      var matches = await _search(input);
       if (generation != _generation) return;
       if (matches.isEmpty) {
         final alternate = _alternateName(input);
         if (alternate != null) {
-          matches = await lookup(alternate);
+          matches = await _search(alternate);
         }
       }
       if (generation != _generation) return;

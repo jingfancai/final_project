@@ -31,6 +31,29 @@ void main() {
     expect(sortedTravelPlans([later, first, sameTime]), [first, sameTime, later]);
     expect(future.toJson().containsKey('plans'), isFalse);
   });
+  test('each recommendation has one category and both sort orders', () {
+    final all = searchDestinations();
+    final seen = <String>{};
+    for (final theme in ['전체', '문화', '자연', '도시']) {
+      final list = theme == '전체' ? all : searchDestinations(theme: theme);
+      expect(list, isNotEmpty);
+      if (theme != '전체') {
+        for (final place in list) {
+          expect(seen.add(place.cityKey!), isTrue);
+        }
+      }
+      for (final english in [false, true]) {
+        final actual = orderedPlaces(list, english: english)
+            .map((p) => (english ? p.aliases.first : p.cityName).toLowerCase())
+            .toList();
+        expect(actual, orderedEquals([...actual]..sort()));
+      }
+    }
+    expect(seen, equals(all.map((p) => p.cityKey).toSet()));
+    expect(recommendationTheme(resolveDestination('Seoul')!), '도시');
+    expect(recommendationTheme(resolveDestination('Paris')!), '문화');
+    expect(recommendationTheme(resolveDestination('Busan')!), '자연');
+  });
   test('recommendations reuse all cities, multilingual metadata and exact resolver', () {
     final all = searchDestinations();
     expect(all, hasLength(50));
@@ -95,7 +118,7 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('서울 여행'), findsNothing);
     await choose();
-    await t.tap(find.text('여행 추가'));
+    await t.tap(find.text('저장'));
     await t.pumpAndSettle();
     expect(find.text('서울 여행'), findsOneWidget);
     expect(t.takeException(), isNull);

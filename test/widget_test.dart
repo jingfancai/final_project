@@ -98,7 +98,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('여행 추억 카드 만들기'));
     await tester.pumpAndSettle();
-    expect(find.text('MY TRAVEL MEMORY'), findsOneWidget); // modal
+    expect(find.text('나의 여행 추억'), findsOneWidget); // modal
     await tester.tap(find.text('닫기'));
     await tester.pumpAndSettle();
 

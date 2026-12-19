@@ -1,11 +1,11 @@
 import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import 'design.dart';
+import 'package:flutter/services.dart';
 
 class AppShell extends StatefulWidget {
-  const AppShell({super.key, required this.pages, required this.add});
+  const AppShell({super.key, required this.pages});
   final List<WidgetBuilder> pages;
-  final VoidCallback? add;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -25,6 +25,7 @@ class _AppShellState extends State<AppShell> {
   void select(int next, {bool back = false}) {
     if (index == next) return;
     FocusManager.instance.primaryFocus?.unfocus();
+    if (!back) HapticFeedback.selectionClick();
     setState(() {
       if (!back) {
         history.remove(next);
@@ -51,13 +52,6 @@ class _AppShellState extends State<AppShell> {
       },
       child: Scaffold(
         extendBody: true,
-        floatingActionButton: show && index == 0
-            ? FloatingActionButton(
-                tooltip: '여행 추가',
-                onPressed: widget.add,
-                child: const Icon(Icons.add_rounded, size: 28),
-              )
-            : null,
         body: IndexedStack(
           index: index,
           children: [
@@ -68,7 +62,10 @@ class _AppShellState extends State<AppShell> {
                   child: ExcludeFocus(
                     excluding: index != i,
                     child: PrimaryScrollController.none(
-                      child: Builder(builder: widget.pages[i]),
+                      child: HeroMode(
+                        enabled: index == i,
+                        child: Builder(builder: widget.pages[i]),
+                      ),
                     ),
                   ),
                 )
@@ -89,7 +86,7 @@ class _AppShellState extends State<AppShell> {
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(40),
                       child: BackdropFilter(
-                        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                        filter: ImageFilter.blur(sigmaX: 23, sigmaY: 23),
                         child: Container(
                           padding: const EdgeInsets.all(5),
                           decoration: BoxDecoration(
@@ -97,12 +94,14 @@ class _AppShellState extends State<AppShell> {
                                 (dark
                                         ? colors.surfaceContainer
                                         : colors.surface)
-                                    .withValues(alpha: .84),
+                                    .withValues(alpha: dark ? .72 : .78),
                             borderRadius: BorderRadius.circular(40),
                             border: Border.all(
                               color: dark
-                                  ? Colors.white24
-                                  : colors.outlineVariant,
+                                  ? Colors.white12
+                                  : colors.outlineVariant.withValues(
+                                      alpha: .65,
+                                    ),
                             ),
                           ),
                           child: Row(
