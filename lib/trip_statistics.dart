@@ -84,6 +84,9 @@ class TripStatistics {
       final region =
           countriesByCode[p.countryCode.toUpperCase()]?.continent ?? '미분류';
       distribution[region] = distribution[region]! + 1;
+      final country = countriesByCode[p.countryCode.toUpperCase()]?.name ??
+          p.countryName;
+      cityLabels.putIfAbsent(region, () => []).add('$country · ${p.cityName}');
       if (p.hasCoordinates) markers.add(city);
     }
   }
@@ -91,6 +94,7 @@ class TripStatistics {
   int days = 0, cityCount = 0;
   final markers = <VisitedCity>[];
   final ranking = <CountryRank>[];
+  final cityLabels = <String, List<String>>{};
   final distribution = {for (final region in continents) region: 0};
   double percent(String region) =>
       cityCount == 0 ? 0 : 100 * (distribution[region] ?? 0) / cityCount;

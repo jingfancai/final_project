@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -85,9 +86,26 @@ void main() {
     await t.ensureVisible(bar);
     await t.pumpAndSettle();
     final box = t.getRect(bar);
-    await t.tapAt(Offset(box.center.dx + 17, box.bottom - 45));
+    final mouse = await t.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: Offset.zero);
+    final target = Offset(box.center.dx + 17, box.bottom - 45);
+    await mouse.moveTo(target);
     await t.pumpAndSettle();
     expect(find.text('2001년 · 1회'), findsOneWidget);
+    await mouse.moveTo(Offset.zero);
+    await t.pumpAndSettle();
+    expect(find.text('2001년 · 1회'), findsNothing);
+    await t.tapAt(target);
+    await t.pumpAndSettle();
+    expect(find.text('2001년 · 1회'), findsOneWidget);
+    final ring = find.byType(PieChart);
+    await t.ensureVisible(ring);
+    await t.pumpAndSettle();
+    await mouse.moveTo(t.getCenter(ring) + const Offset(67, 0));
+    await t.pumpAndSettle();
+    expect(find.text('아시아 · 1개 도시'), findsOneWidget);
+    expect(find.text('일본 · 도쿄'), findsOneWidget);
+    await mouse.removePointer();
   });
 
   test(

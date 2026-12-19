@@ -86,6 +86,11 @@ void main() {
           ),
         ),
       );
+      await t.pumpWidget(screen(TripStatus.past));
+      await t.pumpAndSettle();
+      expect(find.byType(VisitedPlacesMap), findsOneWidget);
+      expect(find.byType(WeatherCard), findsNothing);
+      expect(calls, 0);
       await t.pumpWidget(screen(TripStatus.upcoming));
       await t.pumpAndSettle();
       expect(find.text('12/25'), findsOneWidget);
@@ -367,6 +372,9 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
+    final crs = t.widget<FlutterMap>(find.byType(FlutterMap)).options.crs;
+    expect(crs.wrapLng, isNull);
+    expect(crs.replicatesWorldLongitude, isFalse);
     expect(
       t.widget<FlutterMap>(find.byType(FlutterMap)).options.initialCameraFit,
       isNotNull,
