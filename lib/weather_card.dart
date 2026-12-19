@@ -62,7 +62,7 @@ class _WeatherCardState extends State<WeatherCard> {
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(
       color: Theme.of(context).colorScheme.surfaceContainer,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(22),
     ),
     child: FutureBuilder<Weather?>(
       future: _request,
@@ -118,10 +118,14 @@ class _WeatherCardState extends State<WeatherCard> {
               runSpacing: 4,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Icon(condition.icon, color: Theme.of(context).colorScheme.primary),
+                Icon(
+                  condition.icon,
+                  size: 36,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
                 Text(
                   temp(data.temperature),
-                  style: Theme.of(context).textTheme.titleLarge,
+                  style: Theme.of(context).textTheme.headlineMedium,
                 ),
                 Text(condition.label),
               ],
@@ -131,31 +135,40 @@ class _WeatherCardState extends State<WeatherCard> {
               spacing: 12,
               runSpacing: 4,
               children: [
-                Text('체감 ${temp(data.apparent)}'),
-                Text('습도 ${data.humidity.round()}%'),
-                Text('풍속 ${data.wind} km/h'),
-                Text('오늘 최고 ${temp(today.high)}'),
-                Text('최저 ${temp(today.low)}'),
+                for (final (icon, label) in [
+                  (Icons.thermostat_outlined, '체감 ${temp(data.apparent)}'),
+                  (Icons.water_drop_outlined, '습도 ${data.humidity.round()}%'),
+                  (Icons.air, '풍속 ${data.wind} km/h'),
+                  (Icons.north_east, '오늘 최고 ${temp(today.high)}'),
+                  (Icons.south_east, '최저 ${temp(today.low)}'),
+                ])
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        icon,
+                        size: 15,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          label,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ),
+                    ],
+                  ),
               ],
             ),
             if (forecast.isNotEmpty) ...[
               const Divider(),
-              Text('현지 기준 내일부터 ${widget.forecastDays}일 예보'),
-            ],
-            for (final day in forecast)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 3),
-                child: Wrap(
-                  spacing: 8,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(day.date.substring(5).replaceAll('-', '/')),
-                    Icon(weatherCondition(day.code).icon, size: 16),
-                    Text(weatherCondition(day.code).label),
-                    Text('${day.high.round()}° / ${day.low.round()}°'),
-                  ],
-                ),
+              Text(
+                '현지 기준 내일부터 ${widget.forecastDays}일 예보',
+                style: Theme.of(context).textTheme.titleMedium,
               ),
+            ],
+            if (forecast.isNotEmpty) _ForecastRows(forecast.toList()),
             const SizedBox(height: 8),
             Text(
               '${data.time.replaceFirst('T', ' ')} · ${data.zone}\n현지 시각 기준 · Open-Meteo',
@@ -166,4 +179,115 @@ class _WeatherCardState extends State<WeatherCard> {
       },
     ),
   );
+}
+
+class _ForecastRows extends StatelessWidget {
+  const _ForecastRows(this.days);
+  final List<ForecastDay> days;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final low = days.map((d) => d.low).reduce((a, b) => a < b ? a : b);
+    final high = days.map((d) => d.high).reduce((a, b) => a > b ? a : b);
+    final scale = high - low;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final compact =
+            box.maxWidth < 275 ||
+            MediaQuery.textScalerOf(context).scale(14) > 17;
+        return Column(
+          children: [
+            for (final day in days)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 9),
+                child: Row(
+                  children: [
+                    SizedBox(
+                      width: 55,
+                      child: Text(
+                        day.date.substring(5).replaceAll('-', '/'),
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ),
+                    Icon(
+                      weatherCondition(day.code).icon,
+                      size: 18,
+                      color: colors.primary,
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        weatherCondition(day.code).label,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ),
+                    if (compact)
+                      Flexible(
+                        child: Text(
+                          '${day.low.round()}° ~ ${day.high.round()}°',
+                          textAlign: TextAlign.end,
+                        ),
+                      )
+                    else ...[
+                      SizedBox(
+                        width: 40,
+                        child: Text(
+                          '${day.low.round()}°',
+                          textAlign: TextAlign.end,
+                          style: TextStyle(color: colors.onSurfaceVariant),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: LayoutBuilder(
+                          builder: (context, track) {
+                            final span = track.maxWidth - 4;
+                            return Stack(
+                              children: [
+                                Container(
+                                  height: 5,
+                                  decoration: BoxDecoration(
+                                    color: colors.outlineVariant,
+                                    borderRadius: BorderRadius.circular(4),
+                                  ),
+                                ),
+                                Positioned(
+                                  left: scale > 0
+                                      ? span * (day.low - low) / scale
+                                      : span / 2,
+                                  width:
+                                      4 +
+                                      (scale > 0
+                                          ? span * (day.high - day.low) / scale
+                                          : 0),
+                                  child: Container(
+                                    height: 5,
+                                    decoration: BoxDecoration(
+                                      color: colors.primary,
+                                      borderRadius: BorderRadius.circular(4),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
+                        ),
+                      ),
+                      SizedBox(
+                        width: 42,
+                        child: Text(
+                          '${day.high.round()}°',
+                          textAlign: TextAlign.end,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
 }

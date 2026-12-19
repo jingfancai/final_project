@@ -122,11 +122,11 @@ class _VisitedPlacesMapState extends State<VisitedPlacesMap> {
                               Icons.luggage_outlined,
                               color: Theme.of(context).colorScheme.primary,
                             ),
-                            title: Text('• ${trip.title}'),
+                            title: Text('• ${trip.displayTitle}'),
                             subtitle: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(trip.subtitle),
+                                Text(trip.displayCaption),
                                 if (trip.tags.isNotEmpty)
                                   Text(trip.tags.join(' · ')),
                               ],
@@ -180,6 +180,11 @@ class _VisitedPlacesMapState extends State<VisitedPlacesMap> {
                   )
                   .join('|'),
             ),
+            height: widget.onSelect == null
+                ? 226
+                : (MediaQuery.sizeOf(context).height * .42)
+                      .clamp(285.0, 480.0)
+                      .toDouble(),
             cities: cities,
             tiles: tiles,
             onSelect: (city) => _showPlaces(context, city),

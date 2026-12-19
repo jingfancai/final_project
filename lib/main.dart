@@ -1,5 +1,6 @@
 // Travel Booklet v2
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 import 'api.dart';
 import 'design.dart';
@@ -43,6 +44,9 @@ class MidProjectApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      locale: const Locale("ko", "KR"),
+      supportedLocales: const [Locale("ko", "KR")],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       title: 'Travel Booklet v2',
       debugShowCheckedModeBanner: false,
       theme: Booklet.theme(Brightness.light),

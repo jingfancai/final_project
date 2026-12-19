@@ -48,12 +48,14 @@ LatLng markerPoint(VisitedCity city) =>
 class InteractiveTripMap extends StatefulWidget {
   const InteractiveTripMap({
     super.key,
+    this.height = 226,
     required this.cities,
     required this.tiles,
     required this.onSelect,
     required this.onFailure,
     required this.onOffline,
   });
+  final double height;
   final List<VisitedCity> cities;
   final TileFactory tiles;
   final ValueChanged<VisitedCity> onSelect;
@@ -121,9 +123,9 @@ class _InteractiveTripMapState extends State<InteractiveTripMap> {
       mainAxisSize: MainAxisSize.min,
       children: [
         ClipRRect(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(22),
           child: SizedBox(
-            height: 226,
+            height: widget.height,
             width: double.infinity,
             child: FlutterMap(
               mapController: _controller,
@@ -146,15 +148,24 @@ class _InteractiveTripMapState extends State<InteractiveTripMap> {
                 ),
               ),
               children: [
-                TileLayer(
-                  urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                  userAgentPackageName:
-                      'TravelBooklet/2.0 +https://github.com/jingfancai/final_project',
-                  tileProvider: _tiles,
-                  panBuffer: 0,
-                  subdomains: const [],
-                  errorTileCallback: (_, _, _) => _failed(),
-                  evictErrorTileStrategy: EvictErrorTileStrategy.dispose,
+                ColorFiltered(
+                  colorFilter: ColorFilter.mode(
+                    Theme.of(context).brightness == Brightness.dark
+                        ? const Color(0xFFABBBC6)
+                        : Colors.white,
+                    BlendMode.modulate,
+                  ),
+                  child: TileLayer(
+                    urlTemplate:
+                        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                    userAgentPackageName:
+                        'TravelBooklet/2.0 +https://github.com/jingfancai/final_project',
+                    tileProvider: _tiles,
+                    panBuffer: 0,
+                    subdomains: const [],
+                    errorTileCallback: (_, _, _) => _failed(),
+                    evictErrorTileStrategy: EvictErrorTileStrategy.dispose,
+                  ),
                 ),
                 MarkerLayer(
                   markers: [

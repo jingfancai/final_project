@@ -67,7 +67,7 @@ Future<Item Function()> gallery(
 
 void main() {
   test(
-    'user photos stay out of JSON and GET, edits preserve bytes and copy caps at five',
+    'user photos stay out of JSON and GET, edits preserve bytes and copy caps at ten',
     () {
       final item = sample.copyWith(photos: [red]);
       expect(
@@ -85,7 +85,10 @@ void main() {
         })!.photos,
         isEmpty,
       );
-      expect(sample.copyWith(photos: List.filled(6, red)).photos, hasLength(5));
+      expect(
+        sample.copyWith(photos: List.filled(11, red)).photos,
+        hasLength(10),
+      );
       expect(item.copyWith(photos: []).photos, isEmpty);
       expect(() => item.photos.add(blue), throwsUnsupportedError);
     },
@@ -114,6 +117,26 @@ void main() {
     },
   );
 
+  testWidgets('collage includes the tenth photo', (t) async {
+    final photos = [...List.filled(9, red), blue];
+    await t.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: TravelMemoryCard(
+              item: sample.copyWith(photos: photos),
+              template: MemoryTemplate.collage,
+            ),
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.byType(Image), findsNWidgets(10));
+    final last = t.widget<Image>(find.byType(Image).last);
+    expect((last.image as MemoryImage).bytes, same(blue));
+  });
+
   testWidgets('empty gallery reuses the matching photo and page counter', (
     t,
   ) async {
@@ -121,7 +144,7 @@ void main() {
     expect(find.byType(NetImage), findsOneWidget);
     expect(t.widget<NetImage>(find.byType(NetImage)).url, sample.photoUrl);
     expect(find.text('1 / 1'), findsOneWidget);
-    expect(find.text('0 / 5장'), findsOneWidget);
+    expect(find.text('0 / 10장'), findsOneWidget);
     expect(
       t
           .widget<IconButton>(
@@ -139,20 +162,20 @@ void main() {
   });
 
   testWidgets(
-    'add five photos, swipe pages, enforce limit without changing other trip fields',
+    'add ten photos, swipe pages, enforce limit without changing other trip fields',
     (t) async {
       final get = await gallery(
         t,
         picker: ({required limit}) async {
-          expect(limit, 5);
-          return [red, blue, red, blue, red];
+          expect(limit, 10);
+          return List.generate(10, (i) => i.isEven ? red : blue);
         },
       );
       await t.tap(find.byKey(const ValueKey('add-trip-photo')));
       await settlePhotos(t);
-      expect(get().photos, hasLength(5));
+      expect(get().photos, hasLength(10));
       expect(get().title, sample.title);
-      expect(find.text('1 / 5'), findsOneWidget);
+      expect(find.text('1 / 10'), findsOneWidget);
       expect(
         t
             .widget<TextButton>(find.byKey(const ValueKey('add-trip-photo')))
@@ -164,7 +187,7 @@ void main() {
         const Offset(-300, 0),
       );
       await t.pumpAndSettle();
-      expect(find.text('2 / 5'), findsOneWidget);
+      expect(find.text('2 / 10'), findsOneWidget);
     },
   );
 
@@ -217,11 +240,11 @@ void main() {
         t,
         item: sample.copyWith(photos: [red]),
         picker: ({required limit}) async {
-          expect(limit, 4);
+          expect(limit, 9);
           attempt++;
           return switch (attempt) {
             1 => [],
-            2 => List.filled(5, blue),
+            2 => List.filled(10, blue),
             _ => [
               blue,
               Uint8List.fromList([1, 2, 3]),
@@ -281,7 +304,7 @@ void main() {
         saved!.copyWith(favorite: true).photos.single,
         same(saved!.photos.single),
       );
-      expect(find.text('1 / 5장'), findsOneWidget);
+      expect(find.text('1 / 10장'), findsOneWidget);
     },
   );
 
@@ -375,35 +398,34 @@ void main() {
     },
   );
 
-  testWidgets(
-    'B has one full-width hero gallery with the original guidance above it',
-    (t) async {
-      t.view.physicalSize = const Size(400, 1000);
-      t.view.devicePixelRatio = 1;
-      addTearDown(t.view.reset);
-      await t.pumpWidget(
-        MaterialApp(
-          home: DetailScreen(item: sample, loadNotes: (_) async => []),
-        ),
-      );
-      await t.pumpAndSettle();
-      final pages = find.byKey(const ValueKey('trip-photo-pages'));
-      expect(pages, findsOneWidget);
-      expect(find.byType(TripPhotoGallery), findsOneWidget);
-      expect(find.byType(NetImage), findsOneWidget);
-      for (final label in ['순간을 다시 꺼내 보기', '사진과 짧은 기록으로 여행의 흐름을 돌아보세요.']) {
-        expect(find.text(label), findsOneWidget);
-        expect(
-          t.getBottomLeft(find.text(label)).dy,
-          lessThan(t.getTopLeft(pages).dy),
-        );
-      }
-      expect(t.getTopLeft(pages).dx, closeTo(18, 1));
-      expect(t.getSize(pages).width, closeTo(364, 1));
-      expect(t.getSize(pages).aspectRatio, closeTo(4 / 3, .01));
-      expect(t.takeException(), isNull);
-    },
-  );
+  testWidgets('B has one full-width hero gallery with the title below it', (
+    t,
+  ) async {
+    t.view.physicalSize = const Size(400, 1000);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(
+      MaterialApp(
+        home: DetailScreen(item: sample, loadNotes: (_) async => []),
+      ),
+    );
+    await t.pumpAndSettle();
+    final pages = find.byKey(const ValueKey('trip-photo-pages'));
+    expect(pages, findsOneWidget);
+    expect(find.byType(TripPhotoGallery), findsOneWidget);
+    expect(find.byType(NetImage), findsOneWidget);
+    expect(find.text('순간을 다시 꺼내 보기'), findsNothing);
+    final coverTitle = find.descendant(
+      of: find.byType(TripPhotoGallery),
+      matching: find.text(sample.title),
+    );
+    expect(coverTitle, findsOneWidget);
+    expect(t.getBottomLeft(pages).dy, lessThan(t.getTopLeft(coverTitle).dy));
+    expect(t.getTopLeft(pages).dx, closeTo(18, 1));
+    expect(t.getSize(pages).width, closeTo(364, 1));
+    expect(t.getSize(pages).aspectRatio, closeTo(4 / 3, .01));
+    expect(t.takeException(), isNull);
+  });
 
   testWidgets('ongoing travel can add a local photo', (t) async {
     final date = DateTime.now().toIso8601String().substring(0, 10);
@@ -415,7 +437,7 @@ void main() {
     await t.tap(find.byKey(const ValueKey('add-trip-photo')));
     await settlePhotos(t);
     expect(get().photos, hasLength(1));
-    expect(find.text('1 / 5장'), findsOneWidget);
+    expect(find.text('1 / 10장'), findsOneWidget);
   });
 
   testWidgets(

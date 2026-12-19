@@ -19,7 +19,7 @@ test('local json-server persists nested data across restarts and rejects stale w
     headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   await start();
   assert.deepEqual(await (await call('/notes?itemId=1')).json(), require('../db.json').notes.filter(n=>n.itemId===1));
-  const data = {id:10001,title:'테스트',subtitle:'',image:'',photos:['AQI='],
+  const data = {id:10001,title:'테스트',subtitle:'',image:'',photos:Array.from({length:10},(_,i)=>Buffer.from([i]).toString('base64')),
     notes:[{itemId:10001,id:1,text:'메모',date:'2026-01-01'}], plans:[{completed:true}],
     place:{latitude:37,longitude:127,geoId:123}};
   const url='/items/10001';
@@ -27,14 +27,16 @@ test('local json-server persists nested data across restarts and rejects stale w
   assert.deepEqual(posts.map(r=>r.status).sort(),[201,409]);
   assert.equal((await call('/items','POST',data)).status,409);
   assert.equal((await (await call(url)).json()).title,data.title);
+  assert.equal((await call(url,'PATCH',{photos:[...data.photos,'AQI=']})).status,400);
+  assert.deepEqual((await (await call(url)).json()).photos,data.photos);
   assert.equal((await call(url,'PATCH',{favorite:true})).status,200);
   assert.equal((await call(url+'?revision=0','DELETE')).status,409);
-  assert.equal((await call(url,'PUT',{...data,title:'수정',favorite:true})).status,200);
+  assert.equal((await call(url,'PUT',{...data,title:'수정',review:'여행 후기',favorite:true})).status,200);
   await stop();
   await assert.rejects(call(url));
   await start();
   const saved = await (await call('/api'+url)).json();
-  assert.deepEqual(saved,{...data,title:'수정',favorite:true,revision:2});
+  assert.deepEqual(saved,{...data,title:'수정',review:'여행 후기',favorite:true,revision:2});
   assert.equal((await call(url+'?revision=2','DELETE')).status,200);
   await stop(); await start();
   assert.equal((await call(url)).status,404);

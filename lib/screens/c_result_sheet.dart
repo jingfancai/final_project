@@ -108,26 +108,6 @@ class _ResultSheetState extends State<ResultSheet> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Icon(
-                      Icons.auto_awesome,
-                      color: Theme.of(context).colorScheme.primary,
-                    ),
-                    SizedBox(width: 8),
-                    Text(
-                      'TRAVEL RECAP',
-                      style: TextStyle(
-                        letterSpacing: 1.4,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-
                 Text(
                   '나의 여행 통계',
                   style: text.headlineMedium?.copyWith(
@@ -234,10 +214,10 @@ class _ResultSheetState extends State<ResultSheet> {
                   const SizedBox(height: 20),
                 ],
                 Text(
-                  'ALL MY TRIPS',
+                  '전체 여행',
                   style: TextStyle(
-                    fontSize: 11,
-                    letterSpacing: 1.2,
+                    fontSize: 19,
+                    letterSpacing: -.3,
                     fontWeight: FontWeight.w800,
                     color: Theme.of(context).colorScheme.primary,
                   ),
@@ -277,7 +257,7 @@ class _ResultSheetState extends State<ResultSheet> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      item.title,
+                                      item.displayTitle,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
@@ -289,7 +269,7 @@ class _ResultSheetState extends State<ResultSheet> {
                                     ),
                                     const SizedBox(height: 5),
                                     Text(
-                                      item.subtitle,
+                                      item.displayCaption,
                                       maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
@@ -369,39 +349,41 @@ class _StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
+    final accent = icon == Icons.luggage_outlined;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(14),
+        color: accent ? colors.secondaryContainer : colors.surfaceContainer,
+        borderRadius: BorderRadius.circular(22),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: Theme.of(context).colorScheme.primary),
-          const SizedBox(width: 9),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    number,
-                    style: TextStyle(
-                      fontSize: 21,
-                      fontWeight: FontWeight.w800,
-                      color: Theme.of(context).colorScheme.onSurface,
-                    ),
-                  ),
+          Wrap(
+            spacing: 6,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Icon(icon, size: 18, color: colors.primary),
+              Text(label, style: text.labelLarge),
+            ],
+          ),
+          const SizedBox(height: 14),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: AnimatedSwitcher(
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 200),
+              child: Text(
+                number,
+                key: ValueKey(number),
+                style: text.headlineMedium?.copyWith(
+                  color: accent ? colors.primary : colors.onSurface,
                 ),
-                Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ],

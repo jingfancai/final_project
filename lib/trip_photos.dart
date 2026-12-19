@@ -11,6 +11,16 @@ import 'trip_insights.dart';
 
 /// Bound memory use and keep only a decoded, static image, never its file path.
 Future<Uint8List> prepareTripPhoto(Uint8List bytes) async {
+  // Leave room for Base64, trip metadata and notes in a 48 MiB request.
+  const budget = 3 * 1024 * 1024;
+  for (final edge in const [1920, 1280, 832]) {
+    final png = await _encodePhoto(bytes, edge);
+    if (png.length <= budget) return png;
+  }
+  throw const PhotoSelectionException('사진 용량이 커요. 작은 사진을 선택해 주세요.');
+}
+
+Future<Uint8List> _encodePhoto(Uint8List bytes, int edge) async {
   if (bytes.isEmpty || bytes.length > maxPhotoFileBytes) {
     throw const PhotoSelectionException('사진 한 장은 10MB 이하로 선택해 주세요.');
   }
@@ -26,7 +36,7 @@ Future<Uint8List> prepareTripPhoto(Uint8List bytes) async {
         if (width * height > 60000000) {
           throw const PhotoSelectionException('사진 해상도가 너무 커요. 작은 사진을 선택해 주세요.');
         }
-        final ratio = math.min(1.0, 1920 / math.max(width, height));
+        final ratio = math.min(1.0, edge / math.max(width, height));
         return ui.TargetImageSize(
           width: math.max(1, (width * ratio).round()),
           height: math.max(1, (height * ratio).round()),
@@ -51,11 +61,28 @@ Future<Uint8List> prepareTripPhoto(Uint8List bytes) async {
   }
 }
 
-Widget tripPhotoImage(Uint8List? bytes, String fallback) => bytes == null
+Future<List<Uint8List>> selectTripPhotos(
+  TripPhotoPicker picker,
+  int limit,
+) async {
+  final picked = await picker(limit: limit);
+  if (picked.length > limit) {
+    throw PhotoSelectionException('사진은 $limit장까지 선택해 주세요.');
+  }
+  final images = <Uint8List>[];
+  for (final bytes in picked) {
+    images.add(await prepareTripPhoto(bytes));
+  }
+  return images;
+}
+
+Widget tripPhotoImage(Uint8List? bytes, String fallback, {int? cacheWidth}) =>
+    bytes == null
     ? NetImage(fallback)
     : Image.memory(
         bytes,
         fit: BoxFit.cover,
+        cacheWidth: cacheWidth,
         errorBuilder: (_, _, _) => NetImage(fallback),
       );
 
@@ -67,11 +94,13 @@ class TripPhotoGallery extends StatefulWidget {
     required this.onChanged,
     this.pickPhotos,
     this.enabled = true,
+    this.afterCover,
   });
   final Item item;
   final Future<void> Function(List<Uint8List>) onChanged;
   final TripPhotoPicker? pickPhotos;
   final bool enabled;
+  final Widget? afterCover;
   @override
   State<TripPhotoGallery> createState() => _TripPhotoGalleryState();
 }
@@ -137,19 +166,11 @@ class _TripPhotoGalleryState extends State<TripPhotoGallery> {
     if (limit <= 0) return;
     setState(() => _busy = true);
     try {
-      final picked = await (widget.pickPhotos ?? pickTripPhotos)(limit: limit);
-      if (picked.isEmpty ||
-          !mounted ||
-          !canManageTripPhotos(widget.item, DateTime.now())) {
-        return;
-      }
-      if (picked.length > limit) {
-        throw PhotoSelectionException('사진은 $limit장까지 선택해 주세요.');
-      }
-      final prepared = <Uint8List>[];
-      for (final bytes in picked) {
-        prepared.add(await prepareTripPhoto(bytes));
-      }
+      final prepared = await selectTripPhotos(
+        widget.pickPhotos ?? pickTripPhotos,
+        limit,
+      );
+      if (prepared.isEmpty) return;
       if (!mounted || !canManageTripPhotos(widget.item, DateTime.now())) return;
       final photos = [...widget.item.photos];
       final target = replace ? _page : photos.length;
@@ -159,7 +180,7 @@ class _TripPhotoGalleryState extends State<TripPhotoGallery> {
         photos.addAll(prepared);
       }
       if (photos.length > maxTripPhotos) {
-        throw const PhotoSelectionException('여행당 사진은 최대 5장이에요.');
+        throw const PhotoSelectionException('여행당 사진은 최대 ${maxTripPhotos}장이에요.');
       }
       // STATE: 선택한 이미지 바이트 → 여행 서버, B/C에 전달.
       await widget.onChanged(photos);
@@ -190,6 +211,51 @@ class _TripPhotoGalleryState extends State<TripPhotoGallery> {
     }
   }
 
+  Widget _cover(BuildContext context, List<Uint8List> photos, int index) {
+    final bytes = photos.isEmpty ? null : photos[index];
+    final image = tripPhotoImage(bytes, widget.item.photoUrl);
+    return GestureDetector(
+      onTap: () => showDialog<void>(
+        context: context,
+        useSafeArea: false,
+        builder: (dialog) => Dialog.fullscreen(
+          backgroundColor: Colors.black,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              InteractiveViewer(
+                maxScale: 5,
+                child: Center(
+                  child: bytes == null
+                      ? NetImage(widget.item.photoUrl)
+                      : Image.memory(
+                          bytes,
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, _, _) =>
+                              NetImage(widget.item.photoUrl),
+                        ),
+                ),
+              ),
+              SafeArea(
+                child: Align(
+                  alignment: Alignment.topRight,
+                  child: IconButton(
+                    tooltip: '닫기',
+                    onPressed: () => Navigator.pop(dialog),
+                    icon: const Icon(Icons.close, color: Colors.white),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      child: index == 0 && !MediaQuery.disableAnimationsOf(context)
+          ? Hero(tag: 'trip-cover-${widget.item.id}', child: image)
+          : image,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final eligible = canManageTripPhotos(widget.item, DateTime.now());
@@ -199,36 +265,6 @@ class _TripPhotoGalleryState extends State<TripPhotoGallery> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Icon(
-              Icons.photo_library_outlined,
-              color: Theme.of(context).colorScheme.primary,
-              size: 25,
-            ),
-            SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '순간을 다시 꺼내 보기',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w800,
-                      color: Theme.of(context).colorScheme.onSurface,
-                    ),
-                  ),
-                  SizedBox(height: 4),
-                  Text(
-                    '사진과 짧은 기록으로 여행의 흐름을 돌아보세요.',
-                    style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
         ClipRRect(
           borderRadius: BorderRadius.circular(22),
           child: AspectRatio(
@@ -240,14 +276,17 @@ class _TripPhotoGalleryState extends State<TripPhotoGallery> {
               onPageChanged: (value) => setState(() => _page = value),
               itemBuilder: (_, index) => Semantics(
                 label: photos.isEmpty ? '목적지 기본 사진' : '여행 사진 ${index + 1}',
-                child: tripPhotoImage(
-                  photos.isEmpty ? null : photos[index],
-                  widget.item.photoUrl,
-                ),
+                child: _cover(context, photos, index),
               ),
             ),
           ),
         ),
+        if (widget.afterCover != null) ...[
+          widget.afterCover!,
+          const SizedBox(height: 22),
+          if (eligible)
+            Text('여행 사진', style: Theme.of(context).textTheme.titleLarge),
+        ],
         if (photos.isNotEmpty) ...[
           const SizedBox(height: 10),
           SizedBox(
@@ -275,7 +314,8 @@ class _TripPhotoGalleryState extends State<TripPhotoGallery> {
                           );
                         },
                   borderRadius: BorderRadius.circular(12),
-                  child: Container(
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
                     width: 80,
                     padding: const EdgeInsets.all(3),
                     decoration: BoxDecoration(
@@ -292,6 +332,7 @@ class _TripPhotoGalleryState extends State<TripPhotoGallery> {
                       child: tripPhotoImage(
                         photos[index],
                         widget.item.photoUrl,
+                        cacheWidth: 200,
                       ),
                     ),
                   ),
@@ -302,12 +343,13 @@ class _TripPhotoGalleryState extends State<TripPhotoGallery> {
         ],
         if (eligible) ...[
           const SizedBox(height: 8),
-          Center(
-            child: Text(
-              '${_page + 1} / ${math.max(1, photos.length)}',
-              key: const ValueKey('photo-page-indicator'),
+          if (photos.isNotEmpty || widget.afterCover == null)
+            Center(
+              child: Text(
+                '${_page + 1} / ${math.max(1, photos.length)}',
+                key: const ValueKey('photo-page-indicator'),
+              ),
             ),
-          ),
           Wrap(
             spacing: 8,
             crossAxisAlignment: WrapCrossAlignment.center,
@@ -333,19 +375,25 @@ class _TripPhotoGalleryState extends State<TripPhotoGallery> {
                 icon: const Icon(Icons.delete_outline),
               ),
               Text(
-                '${photos.length} / 5장',
-                style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                '${photos.length} / ${maxTripPhotos}장',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
             ],
           ),
           if (photos.isEmpty)
             Text(
               '추가한 사진은 여행 서버에 저장돼요.',
-              style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
+              style: TextStyle(
+                fontSize: 11,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           if (!canPick)
             const Text(
-              '로컬 사진 선택은 웹 브라우저에서 사용할 수 있어요.',
+              '사진은 아이폰, 안드로이드 또는 웹에서 추가할 수 있어요.',
               style: TextStyle(fontSize: 11),
             ),
           if (_busy) const LinearProgressIndicator(),
@@ -356,7 +404,10 @@ class _TripPhotoGalleryState extends State<TripPhotoGallery> {
               tripStatus(widget.item, DateTime.now()) == TripStatus.upcoming
                   ? '예정된 여행은 목적지 기본 사진만 표시해요. 여행 시작 후 사진을 추가할 수 있어요.'
                   : '여행 날짜를 확인하면 사진을 추가할 수 있어요.',
-              style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
+              style: TextStyle(
+                fontSize: 11,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
       ],

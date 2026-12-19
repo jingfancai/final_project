@@ -63,7 +63,7 @@ function createServer(file = path.join(__dirname, '.data', 'trips.json')) {
           typeof row.subtitle !== 'string' || typeof row.image !== 'string' ||
           (id != null && (!Number.isSafeInteger(id) || id <= 0)) ||
           ['photos','plans','notes'].some(key => row[key] != null && !Array.isArray(row[key])) ||
-          (row.photos || []).length > 5 ||
+          (row.photos || []).length > 10 ||
           (row.startDate && row.endDate && row.startDate > row.endDate)) return res.sendStatus(400);
       body.revision = old ? old.revision + 1 : 0;
     }

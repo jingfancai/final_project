@@ -5,7 +5,7 @@ import 'trip_statistics.dart';
 import 'continents.dart';
 
 const _colors = [
-  Color(0xFF257B73),
+  Color(0xFF176B60),
   Color(0xFFDD865F),
   Color(0xFF517DA6),
   Color(0xFFB69235),
@@ -13,6 +13,15 @@ const _colors = [
   Color(0xFF75A65E),
   Color(0xFF85908E),
 ];
+
+Color _tone(BuildContext context, int index) {
+  final scheme = Theme.of(context).colorScheme;
+  if (index == 0) return scheme.primary;
+  final color = _colors[index];
+  return scheme.brightness == Brightness.dark
+      ? Color.lerp(color, Colors.white, .22)!
+      : color;
+}
 
 class StatisticsCharts extends StatelessWidget {
   const StatisticsCharts({
@@ -31,8 +40,7 @@ class StatisticsCharts extends StatelessWidget {
     padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
       color: Theme.of(context).colorScheme.surfaceContainer,
-      borderRadius: BorderRadius.circular(18),
-      border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+      borderRadius: BorderRadius.circular(22),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -41,7 +49,7 @@ class StatisticsCharts extends StatelessWidget {
           title,
           style: TextStyle(
             fontWeight: FontWeight.w800,
-            fontSize: 16,
+            fontSize: 18,
             color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
@@ -85,7 +93,7 @@ class StatisticsCharts extends StatelessWidget {
                               Text(
                                 '${country.rank}위  ',
                                 style: TextStyle(
-                                  color: _colors.first,
+                                  color: _tone(context, 0),
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
@@ -98,7 +106,7 @@ class StatisticsCharts extends StatelessWidget {
                             value: country.visits / stats.ranking.first.visits,
                             minHeight: 7,
                             borderRadius: BorderRadius.circular(10),
-                            color: _colors.first,
+                            color: _tone(context, 0),
                             backgroundColor: Theme.of(
                               context,
                             ).colorScheme.secondaryContainer,
@@ -218,17 +226,21 @@ class _AnnualChartState extends State<_AnnualChart> {
                         barRods: [
                           BarChartRodData(
                             toY: annual[year]!.toDouble(),
-                            width: 26,
-                            color: focus == year ? _colors[1] : _colors.first,
+                            width: 28,
+                            color: focus == year
+                                ? _tone(context, 1)
+                                : _tone(context, 0),
                             borderRadius: const BorderRadius.vertical(
-                              top: Radius.circular(6),
+                              top: Radius.circular(9),
                             ),
                           ),
                         ],
                       ),
                   ],
                 ),
-                duration: Duration.zero,
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 200),
               ),
             ),
           ),
@@ -303,13 +315,15 @@ class _RegionsState extends State<_Regions> {
                         if (stats.distribution[name]! > 0)
                           PieChartSectionData(
                             value: stats.distribution[name]!.toDouble(),
-                            color: _colors[i],
+                            color: _tone(context, i),
                             radius: selected == name ? 30 : 26,
                             showTitle: false,
                           ),
                     ],
                   ),
-                  duration: Duration.zero,
+                  duration: MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : const Duration(milliseconds: 200),
                 ),
                 SizedBox(
                   width: 90,
@@ -356,16 +370,35 @@ class _RegionsState extends State<_Regions> {
         for (final (i, name) in continents.indexed)
           if (name != '미분류' || stats.distribution[name]! > 0)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Row(
-                children: [
-                  Icon(Icons.circle, size: 11, color: _colors[i]),
-                  const SizedBox(width: 8),
-                  Expanded(child: Text(name)),
-                  Text(
-                    '${stats.distribution[name]}개 · ${stats.percent(name).toStringAsFixed(1)}%',
+              padding: const EdgeInsets.symmetric(vertical: 2),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: stats.distribution[name] == 0
+                    ? null
+                    : () => select(active == name ? null : name),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 8,
+                    horizontal: 6,
                   ),
-                ],
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    color: selected == name
+                        ? Theme.of(context).colorScheme.secondaryContainer
+                        : Colors.transparent,
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.circle, size: 11, color: _tone(context, i)),
+                      const SizedBox(width: 8),
+                      Expanded(child: Text(name)),
+                      Text(
+                        '${stats.distribution[name]}개 · ${stats.percent(name).toStringAsFixed(1)}%',
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
       ],

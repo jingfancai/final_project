@@ -35,7 +35,7 @@ class _FootprintsState extends State<Footprints> {
         children: [
           Text('나의 발자취', style: text.headlineMedium),
           const SizedBox(height: 6),
-          const Text('진행 중인 여행과 완료한 여행을 출발 연도별로 모았어요.'),
+          Text('여행을 시작한 해를 기준으로 모았어요.', style: text.bodySmall),
           const SizedBox(height: 16),
           if (store.loading && store.items.isEmpty)
             const LoadingView(skeleton: true)
@@ -73,43 +73,81 @@ class _FootprintsState extends State<Footprints> {
               ),
             ),
             const SizedBox(height: 14),
-            Card(
-              margin: EdgeInsets.zero,
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surfaceContainer,
+                borderRadius: BorderRadius.circular(22),
+              ),
               child: Padding(
                 padding: const EdgeInsets.all(18),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                child: Wrap(
+                  spacing: 18,
+                  runSpacing: 14,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Text(
-                      '방문 국가 $countries개 · 도시 ${stats.cityCount}개',
-                      style: text.titleMedium,
+                    Semantics(
+                      label: '세계 탐험률',
+                      child: SizedBox.square(
+                        dimension: 88,
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            TweenAnimationBuilder<double>(
+                              tween: Tween(begin: 0.0, end: fraction),
+                              duration: MediaQuery.disableAnimationsOf(context)
+                                  ? Duration.zero
+                                  : Booklet.motion,
+                              builder: (context, progress, _) =>
+                                  CircularProgressIndicator(
+                                    value: progress,
+                                    strokeWidth: 7,
+                                    strokeCap: StrokeCap.round,
+                                    backgroundColor: Theme.of(
+                                      context,
+                                    ).colorScheme.secondaryContainer,
+                                  ),
+                            ),
+                            Center(
+                              child: Text(
+                                '${(fraction * 100).toStringAsFixed(1)}%',
+                                style: text.titleMedium,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
-                    const SizedBox(height: 16),
-                    Text(
-                      '세계 탐험률 ${(fraction * 100).toStringAsFixed(1)}%',
-                      style: text.titleLarge,
-                    ),
-                    const SizedBox(height: 10),
-                    LinearProgressIndicator(
-                      value: fraction,
-                      minHeight: 7,
-                      borderRadius: BorderRadius.circular(5),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      '선택 기간 · 전체 $total개 국가·지역 중 $countries곳',
-                      style: text.bodySmall,
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('세계 탐험률', style: text.titleLarge),
+                        const SizedBox(height: 6),
+                        Text(
+                          '방문 국가 $countries개 · 도시 ${stats.cityCount}개',
+                          style: text.titleMedium,
+                        ),
+                        const SizedBox(height: 4),
+                        Text('전체 $total개 국가·지역 기준', style: text.bodySmall),
+                      ],
                     ),
                   ],
                 ),
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 22),
             if (stats.trips.isEmpty)
               const EmptyView(message: '여행을 시작하면 이곳에 발자취가 남아요.')
             else ...[
               if (stats.markers.isNotEmpty) ...[
-                const Text('파란색은 진행 중인 여행, 초록색은 완료한 여행이에요.'),
+                const Wrap(
+                  spacing: 16,
+                  runSpacing: 6,
+                  children: [
+                    _MapKey('여행 중', Color(0xFF1877E8)),
+                    _MapKey('완료', Color(0xFF176B60)),
+                  ],
+                ),
                 const SizedBox(height: 10),
                 VisitedPlacesMap(
                   key: ValueKey(year),
@@ -126,7 +164,13 @@ class _FootprintsState extends State<Footprints> {
               for (final country in stats.ranking)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text(country.name),
+                  leading: CircleAvatar(
+                    backgroundColor: Theme.of(
+                      context,
+                    ).colorScheme.surfaceContainer,
+                    child: Text(country.code, style: text.labelLarge),
+                  ),
+                  title: Text(country.name, style: text.titleMedium),
                   trailing: Text('${country.visits}회'),
                 ),
             ],
@@ -135,4 +179,19 @@ class _FootprintsState extends State<Footprints> {
       ),
     );
   }
+}
+
+class _MapKey extends StatelessWidget {
+  const _MapKey(this.label, this.color);
+  final String label;
+  final Color color;
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Icon(Icons.circle, size: 10, color: color),
+      const SizedBox(width: 6),
+      Text(label, style: Theme.of(context).textTheme.bodyMedium),
+    ],
+  );
 }

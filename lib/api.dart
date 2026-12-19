@@ -177,10 +177,11 @@ typedef PlaceLookup = Future<List<DestinationInfo>> Function(String);
 Future<List<DestinationInfo>> geocode(
   String query, {
   http.Client? client,
+  bool english = false,
 }) async {
   final uri = Uri.https('geocoding-api.open-meteo.com', '/v1/search', {
     'name': query.trim(),
-    'language': 'ko',
+    'language': english ? 'en' : 'ko',
     'count': '20',
     'format': 'json',
   });

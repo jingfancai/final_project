@@ -1,7 +1,7 @@
 // 화면 A — 나의 여행 목록 · 디자인 가이드 대응표
-// A-1 Row + IconButton · 브랜드명과 화면 설정 · P04
-// A-2 ListView + Card (TripCard) · 여행 카드 목록 · P02 · P06
-// A-3 GridView (≥600dp) · 넓은 화면 여행 카드 격자 · P07 · P08
+// A-1 SliverAppBar + IconButton · 여행 제목과 화면 설정 · P04
+// A-2 JournalCover + PhotoCaption · 여행 카드 목록 · P02 · P06
+// A-3 LayoutBuilder + Wrap · 지난 여행 사진 격자 · P07 · P08
 // A-4 LoadingView · 불러오는 중 표시 · P01
 // A-5 ErrorView + FilledButton · 오류 안내·다시 시도 · P09
 // A-6 EmptyView · 빈 목록 안내 · P01
@@ -17,6 +17,8 @@ import 'package:flutter/material.dart';
 import '../api.dart';
 import '../app_shell.dart';
 import '../design.dart';
+import '../editorial.dart';
+import 'package:flutter/services.dart';
 import '../models.dart';
 import '../widgets.dart';
 import '../trip_insights.dart';
@@ -107,31 +109,34 @@ class _ListScreenState extends State<ListScreen> {
 
   Future<void> _toggleFavorite(Item item) async {
     // STATE: 저장 확인 후 목록과 통계를 함께 갱신한다.
-    await _action(item.copyWith(favorite: !item.favorite));
+    if (await _action(item.copyWith(favorite: !item.favorite))) {
+      HapticFeedback.selectionClick();
+    }
   }
 
-  Future<void> _deleteTrip(Item item) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        // A-9 P05
-        title: const Text('여행 삭제'),
-        content: Text(
-          '“${item.title}” 여행을 삭제할까요?\n계획, 기록과 사진도 함께 삭제돼요. 실행 취소할 수 있어요.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('취소'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('삭제'),
-          ),
-        ],
+  Future<bool?> _confirmDelete(Item item) => showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      // A-9 P05
+      title: const Text('여행 삭제'),
+      content: Text(
+        '“${item.title}” 여행을 삭제할까요?\n계획, 기록과 사진도 함께 삭제돼요. 실행 취소할 수 있어요.',
       ),
-    );
-    if (confirmed != true || !mounted) return;
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialogContext, false),
+          child: const Text('취소'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(dialogContext, true),
+          child: const Text('삭제'),
+        ),
+      ],
+    ),
+  );
+  Future<void> _deleteTrip(Item item, {bool confirmed = false}) async {
+    if (!confirmed && await _confirmDelete(item) != true) return;
+    if (!mounted) return;
     if (_store.loading || !_items.any((row) => row.id == item.id)) return;
     final backup = _store.record(item.id);
     if (!await _action(item.copyWith(deleted: true)) || !mounted) return;
@@ -182,23 +187,29 @@ class _ListScreenState extends State<ListScreen> {
 
   Future<void> _open(Item item) async {
     if (_store.loading || !_items.any((row) => row.id == item.id)) return;
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(
-        builder: (_) => DetailScreen(
-          item: item,
-          save: _change,
-          loadNotes: _store.persistent
-              ? (id) async => _store.record(id).notes
-              : widget.loadNotes,
-          store: _store,
-        ),
+    FocusManager.instance.primaryFocus?.unfocus();
+    final route = MaterialPageRoute<Item>(
+      builder: (context) => DetailScreen(
+        item: item,
+        save: _change,
+        confirmDelete: _confirmDelete,
+        loadNotes: _store.persistent
+            ? (id) async => _store.record(id).notes
+            : widget.loadNotes,
+        store: _store,
       ),
     );
+    final remove = await Navigator.of(context).push<Item>(route);
+    if (remove != null) {
+      await route.completed;
+      if (mounted) await _deleteTrip(remove, confirmed: true);
+    }
   }
 
   Future<void> _addTrip({TripSuggestion? suggestion}) async {
     final id = DateTime.now().microsecondsSinceEpoch;
-    await showDialog<Item>(
+    final created = await showDialog<Item>(
+      useSafeArea: MediaQuery.sizeOf(context).width >= 600,
       context: context,
       barrierDismissible: false,
       builder: (_) => TripEditor(
@@ -211,6 +222,14 @@ class _ListScreenState extends State<ListScreen> {
         save: (item) => _store.save(item.copyWith(id: id), create: true),
       ),
     );
+    if (mounted && created != null && widget.withNavigation) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('여행을 추가했어요.'),
+          duration: Duration(seconds: 2),
+        ),
+      );
+    }
   }
 
   Future<void> _recommendations() async {
@@ -380,54 +399,61 @@ class _ListScreenState extends State<ListScreen> {
           ),
           const SizedBox(height: 8),
           Wrap(
-            spacing: 16,
+            spacing: 8,
             runSpacing: 8,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               FilterChip(
                 // A-8 P07
                 label: Text(
-                  widget.withNavigation
-                      ? '즐겨찾기만 · ${_favorites.length}'
-                      : '즐겨찾기만',
+                  widget.withNavigation ? '즐겨찾기 ${_favorites.length}' : '즐겨찾기만',
                 ),
                 selected: _favoritesOnly,
                 onSelected: (value) => setState(() => _favoritesOnly = value),
                 avatar: const Icon(Icons.bookmark_border, size: 18),
               ),
-              DropdownButton<TripSort>(
-                key: const ValueKey('trip-sort'),
-                value: _sort,
-                // STATE: 정렬 기준 → 각 날짜 그룹 안의 여행 순서
-                onChanged: (value) {
-                  if (value != null) setState(() => _sort = value);
-                },
-                items: const [
-                  DropdownMenuItem(
-                    value: TripSort.newest,
-                    child: Text('최신 출발일순'),
+              DecoratedBox(
+                decoration: ShapeDecoration(
+                  shape: const StadiumBorder(),
+                  color: Theme.of(context).colorScheme.surfaceContainer,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: DropdownButton<TripSort>(
+                    underline: const SizedBox.shrink(),
+                    borderRadius: BorderRadius.circular(18),
+                    style: Theme.of(context).textTheme.labelLarge,
+                    icon: const Icon(Icons.expand_more, size: 18),
+                    key: const ValueKey('trip-sort'),
+                    value: _sort,
+                    // STATE: 정렬 기준 → 각 날짜 그룹 안의 여행 순서
+                    onChanged: (value) {
+                      if (value != null) setState(() => _sort = value);
+                    },
+                    items: const [
+                      DropdownMenuItem(
+                        value: TripSort.newest,
+                        child: Text('최신 출발일순'),
+                      ),
+                      DropdownMenuItem(
+                        value: TripSort.oldest,
+                        child: Text('오래된 출발일순'),
+                      ),
+                      DropdownMenuItem(
+                        value: TripSort.title,
+                        child: Text('이름순'),
+                      ),
+                    ],
                   ),
-                  DropdownMenuItem(
-                    value: TripSort.oldest,
-                    child: Text('오래된 출발일순'),
-                  ),
-                  DropdownMenuItem(value: TripSort.title, child: Text('이름순')),
-                ],
+                ),
               ),
               Text(
-                '$resultCount개 표시',
+                widget.withNavigation ? '$resultCount개' : '$resultCount개 표시',
                 style: TextStyle(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
             ],
-          ),
-          Text(
-            '각 여행 그룹 안에서 정렬됩니다.',
-            style: TextStyle(
-              fontSize: 11,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
           ),
         ],
       ),
@@ -438,6 +464,7 @@ class _ListScreenState extends State<ListScreen> {
     required String title,
     required List<Item> items,
     required bool wide,
+    required TripStatus status,
     double titleFontSize = 24,
   }) {
     if (items.isEmpty) return const SizedBox.shrink();
@@ -471,7 +498,43 @@ class _ListScreenState extends State<ListScreen> {
               ],
             ),
           ),
-          if (wide)
+          if (widget.withNavigation)
+            LayoutBuilder(
+              builder: (context, box) {
+                final compact = status == TripStatus.past;
+                final columns = compact
+                    ? (box.maxWidth < 244 ? 1 : 2)
+                    : (box.maxWidth >= 820 ? 2 : 1);
+                final width = (box.maxWidth - 12 * (columns - 1)) / columns;
+                final height = compact
+                    ? (width * 1.24).clamp(202.0, 340.0).toDouble()
+                    : (width * .76).clamp(236.0, 384.0).toDouble();
+                return Wrap(
+                  spacing: 12,
+                  runSpacing: 16,
+                  children: [
+                    for (final item in items)
+                      SizedBox(
+                        width: width,
+                        height: height,
+                        child: JournalCover(
+                          key: ValueKey('cover-${item.id}'),
+                          item: item,
+                          compact: compact,
+                          onTap: () => _open(item),
+                          onDelete: _busyIds.contains(item.id)
+                              ? null
+                              : () => _deleteTrip(item),
+                          onFavorite: _busyIds.contains(item.id)
+                              ? null
+                              : () => _toggleFavorite(item),
+                        ),
+                      ),
+                  ],
+                );
+              },
+            )
+          else if (wide)
             GridView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
@@ -538,7 +601,6 @@ class _ListScreenState extends State<ListScreen> {
           );
         }
         return AppShell(
-          add: add,
           pages: [
             (context) => _list(context),
             (context) => RecommendationsDialog(
@@ -559,110 +621,181 @@ class _ListScreenState extends State<ListScreen> {
     return SafeArea(
       bottom: !widget.withNavigation,
       child: CustomScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         key: const PageStorageKey('home'),
         slivers: [
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(22, 22, 22, 18),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      if (!home || MediaQuery.sizeOf(context).width >= 370)
-                        Icon(
-                          Icons.explore_outlined,
-                          color: Theme.of(context).colorScheme.primary,
-                          size: 30,
-                        ),
-                      if (!home || MediaQuery.sizeOf(context).width >= 370)
-                        const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          'Travel Booklet',
-                          maxLines: home ? 2 : 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.titleLarge
-                              ?.copyWith(
-                                fontSize: home ? 19 : 23,
-                                letterSpacing: -0.7,
-                              ),
-                        ),
-                      ),
-                      IconButton(
-                        tooltip: '여행 새로고침',
-                        key: const ValueKey('refresh-trips'),
-                        onPressed: _busyIds.isEmpty ? _retry : null,
-                        icon: const Icon(Icons.refresh),
-                      ),
-                      if (home)
-                        IconButton(
-                          tooltip: '화면 설정',
-                          onPressed: () => showAppearance(context),
-                          icon: const Icon(Icons.settings_outlined),
-                        )
-                      else
-                        InkWell(
-                          onTap: () {
-                            showDialog<void>(
-                              context: context,
-                              builder: (dialogContext) => AlertDialog(
-                                title: const Text('프로필 안내'),
-                                content: const Text(
-                                  '여행과 사진은 연결한 여행 서버에 저장돼요. 개인 정보가 담긴 사진은 올리지 마세요.',
-                                ),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () =>
-                                        Navigator.pop(dialogContext),
-                                    child: const Text('닫기'),
-                                  ),
-                                ],
-                              ),
-                            );
-                          },
-                          borderRadius: BorderRadius.circular(30),
-                          child: CircleAvatar(
-                            radius: 19,
-                            backgroundColor: Theme.of(
-                              context,
-                            ).colorScheme.secondaryContainer,
-                            child: Icon(
-                              Icons.person_outline,
-                              color: Theme.of(context).colorScheme.onSurface,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 28),
-                  Text(
-                    '여행은 지나가도,',
-                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      fontSize: home ? 32 : 28,
-                    ),
-                  ),
-                  Text(
-                    '추억은 남도록.',
-                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      fontSize: home ? 32 : 28,
+          if (home) ...[
+            SliverAppBar(
+              primary: false,
+              pinned: true,
+              automaticallyImplyLeading: false,
+              title: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.explore_outlined,
+                      size: 30,
                       color: Theme.of(context).colorScheme.primary,
                     ),
-                  ),
-                  const SizedBox(height: 9),
-                  Text(
-                    '나의 순간들을 한곳에 모아 보세요.',
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      fontSize: 14,
+                    const SizedBox(width: 7),
+                    const Text(
+                      'Travel Booklet',
+                      style: TextStyle(
+                        fontSize: 23,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -.6,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              titleSpacing: Booklet.gutter,
+              actions: [
+                IconButton(
+                  tooltip: '여행 새로고침',
+                  key: const ValueKey('refresh-trips'),
+                  onPressed: _busyIds.isEmpty ? _retry : null,
+                  icon: const Icon(Icons.refresh_rounded),
+                ),
+                IconButton(
+                  tooltip: '화면 설정',
+                  onPressed: () => showAppearance(context),
+                  icon: const Icon(Icons.settings_outlined),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(left: 4, right: 18),
+                  child: Center(
+                    child: FloatingActionButton.small(
+                      tooltip: '여행 추가',
+                      onPressed: _store.loading || _store.saving
+                          ? null
+                          : () => _addTrip(),
+                      child: const Icon(Icons.add_rounded),
                     ),
                   ),
-                  const SizedBox(height: 24),
-                  if (!home) _buildTripHeader(),
-                ],
+                ),
+              ],
+            ),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  Booklet.gutter,
+                  14,
+                  Booklet.gutter,
+                  20,
+                ),
+                child: Text(
+                  '나의 여행',
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
               ),
             ),
-          ),
+          ] else
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(22, 22, 22, 18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        if (!home || MediaQuery.sizeOf(context).width >= 370)
+                          Icon(
+                            Icons.explore_outlined,
+                            color: Theme.of(context).colorScheme.primary,
+                            size: 30,
+                          ),
+                        if (!home || MediaQuery.sizeOf(context).width >= 370)
+                          const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            '여행 수첩',
+                            maxLines: home ? 2 : 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.titleLarge
+                                ?.copyWith(
+                                  fontSize: home ? 19 : 23,
+                                  letterSpacing: -0.7,
+                                ),
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: '여행 새로고침',
+                          key: const ValueKey('refresh-trips'),
+                          onPressed: _busyIds.isEmpty ? _retry : null,
+                          icon: const Icon(Icons.refresh),
+                        ),
+                        if (home)
+                          IconButton(
+                            tooltip: '화면 설정',
+                            onPressed: () => showAppearance(context),
+                            icon: const Icon(Icons.settings_outlined),
+                          )
+                        else
+                          InkWell(
+                            onTap: () {
+                              showDialog<void>(
+                                context: context,
+                                builder: (dialogContext) => AlertDialog(
+                                  title: const Text('프로필 안내'),
+                                  content: const Text(
+                                    '여행과 사진은 연결한 여행 서버에 저장돼요. 개인 정보가 담긴 사진은 올리지 마세요.',
+                                  ),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () =>
+                                          Navigator.pop(dialogContext),
+                                      child: const Text('닫기'),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                            borderRadius: BorderRadius.circular(30),
+                            child: CircleAvatar(
+                              radius: 19,
+                              backgroundColor: Theme.of(
+                                context,
+                              ).colorScheme.secondaryContainer,
+                              child: Icon(
+                                Icons.person_outline,
+                                color: Theme.of(context).colorScheme.onSurface,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 28),
+                    Text(
+                      '여행은 지나가도,',
+                      style: Theme.of(context).textTheme.headlineMedium
+                          ?.copyWith(fontSize: home ? 32 : 28),
+                    ),
+                    Text(
+                      '추억은 남도록.',
+                      style: Theme.of(context).textTheme.headlineMedium
+                          ?.copyWith(
+                            fontSize: home ? 32 : 28,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                    ),
+                    const SizedBox(height: 9),
+                    Text(
+                      '나의 순간들을 한곳에 모아 보세요.',
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        fontSize: 14,
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    if (!home) _buildTripHeader(),
+                  ],
+                ),
+              ),
+            ),
 
           if (_store.skippedRecords > 0)
             SliverToBoxAdapter(
@@ -757,6 +890,7 @@ class _ListScreenState extends State<ListScreen> {
                           if (groups[entry.key]!.isNotEmpty)
                             _buildTripSection(
                               title: entry.value,
+                              status: entry.key,
                               items: groups[entry.key]!,
                               titleFontSize: entry.key == TripStatus.unknown
                                   ? 19
@@ -771,26 +905,10 @@ class _ListScreenState extends State<ListScreen> {
             ),
           ),
 
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(22, 4, 22, 24),
-              child: Center(
-                child: Text(
-                  'YOUR JOURNEY, YOUR STORY',
-                  style: TextStyle(
-                    fontSize: 10,
-                    letterSpacing: 2,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ),
-          ),
           if (widget.withNavigation)
             SliverToBoxAdapter(
               child: SizedBox(
-                height: MediaQuery.paddingOf(context).bottom + (home ? 96 : 20),
+                height: MediaQuery.paddingOf(context).bottom + 20,
               ),
             ),
         ],
