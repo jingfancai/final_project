@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -173,7 +174,7 @@ class _InteractiveTripMapState extends State<InteractiveTripMap> {
                             foregroundColor: const Color(0xFF2D7770),
                           ),
                           onPressed: () => widget.onSelect(city),
-                          icon: const Icon(Icons.location_on),
+                          icon: VisitSymbol(city: city),
                         ),
                       ),
                   ],
@@ -231,6 +232,57 @@ class _InteractiveTripMapState extends State<InteractiveTripMap> {
           ],
         ),
       ],
+    );
+  }
+}
+
+/// A short pulse draws attention without continuously repainting the map.
+class VisitSymbol extends StatelessWidget {
+  const VisitSymbol({super.key, required this.city, this.dot = false});
+  final VisitedCity city;
+  final bool dot;
+
+  @override
+  Widget build(BuildContext context) {
+    final active = city.ongoingAt(DateTime.now());
+    final color = active ? const Color(0xFF1877E8) : const Color(0xFF176B60);
+    final symbol = dot
+        ? Container(
+            width: 12,
+            height: 12,
+            decoration: BoxDecoration(
+              color: color,
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.white, width: 2),
+            ),
+          )
+        : Icon(Icons.location_on, color: color);
+    if (!active) return symbol;
+    return Semantics(
+      label: '진행 중인 여행',
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0.0, end: 1.0),
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 4800),
+        child: symbol,
+        builder: (context, t, child) {
+          final wave = (1 - math.cos(t * 6 * math.pi)) / 2;
+          return DecoratedBox(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: color.withValues(alpha: 0.18 + wave * 0.13),
+                  blurRadius: 4,
+                  spreadRadius: 2 + wave * 5,
+                ),
+              ],
+            ),
+            child: child,
+          );
+        },
+      ),
     );
   }
 }

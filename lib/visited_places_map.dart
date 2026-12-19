@@ -8,12 +8,18 @@ import 'trip_insights.dart';
 
 /// C-6: one map for the visit history or a single destination preview.
 class VisitedPlacesMap extends StatefulWidget {
-  const VisitedPlacesMap({super.key, required this.items, this.markers})
-    : focus = null;
+  const VisitedPlacesMap({
+    super.key,
+    required this.items,
+    this.markers,
+    this.onSelect,
+  }) : focus = null;
   const VisitedPlacesMap.preview({super.key, required DestinationInfo place})
-    : markers = null,
+    : onSelect = null,
+      markers = null,
       focus = place,
       items = const [];
+  final ValueChanged<Item>? onSelect;
   final DestinationInfo? focus;
   final List<Item> items;
   final List<VisitedCity>? markers;
@@ -95,18 +101,26 @@ class _VisitedPlacesMapState extends State<VisitedPlacesMap> {
                         if (city.trips.isNotEmpty)
                           Text(
                             '여행 ${city.trips.length}개',
-                            style: const TextStyle(
-                              color: Color(0xFF687775),
+                            style: TextStyle(
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onSurfaceVariant,
                               fontSize: 12,
                             ),
                           ),
                         for (final trip in city.trips)
                           ListTile(
                             key: ValueKey('map-trip-${trip.id}'),
+                            onTap: widget.onSelect == null
+                                ? null
+                                : () {
+                                    Navigator.pop(dialogContext);
+                                    widget.onSelect!(trip);
+                                  },
                             contentPadding: EdgeInsets.zero,
-                            leading: const Icon(
+                            leading: Icon(
                               Icons.luggage_outlined,
-                              color: Color(0xFF2D7770),
+                              color: Theme.of(context).colorScheme.primary,
                             ),
                             title: Text('• ${trip.title}'),
                             subtitle: Column(
@@ -148,11 +162,11 @@ class _VisitedPlacesMapState extends State<VisitedPlacesMap> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (focus == null)
-          const Text(
+          Text(
             '방문 장소 지도',
             style: TextStyle(
               fontWeight: FontWeight.w800,
-              color: Color(0xFF183B3A),
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
         const SizedBox(height: 10),
@@ -256,18 +270,7 @@ class _VisitedPlacesMapState extends State<VisitedPlacesMap> {
                                             );
                                       _showPlaces(context, selected);
                                     },
-                                    icon: Container(
-                                      width: 12,
-                                      height: 12,
-                                      decoration: BoxDecoration(
-                                        color: const Color(0xFF2D7770),
-                                        shape: BoxShape.circle,
-                                        border: Border.all(
-                                          color: Colors.white,
-                                          width: 2,
-                                        ),
-                                      ),
-                                    ),
+                                    icon: VisitSymbol(city: city, dot: true),
                                   ),
                                 ),
                             ],
@@ -307,26 +310,11 @@ class _VisitedPlacesMapState extends State<VisitedPlacesMap> {
             cities.isEmpty
                 ? '표시할 방문 도시가 없어요. 위치 정보가 있는 도시만 표시해요.'
                 : '표시된 도시 ${cities.length}개 · 확대·축소·드래그할 수 있어요. 표시를 눌러 여행을 확인하세요.',
-            style: const TextStyle(fontSize: 11, color: Color(0xFF687775)),
-          ),
-          if (online && cities.length > 1)
-            ExpansionTile(
-              title: const Text('도시별 여행 보기'),
-              children: [
-                for (final city in cities)
-                  TextButton(
-                    onPressed: () => _showPlaces(context, city),
-                    child: Text(
-                      [
-                        city.destination.cityName,
-                        if (city.destination.region.isNotEmpty)
-                          city.destination.region,
-                        city.destination.countryName,
-                      ].join(' · '),
-                    ),
-                  ),
-              ],
+            style: TextStyle(
+              fontSize: 11,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
+          ),
         ],
       ],
     );

@@ -218,9 +218,9 @@ class _InfoTab extends StatelessWidget {
           enabled: photosEnabled,
         ),
         const SizedBox(height: 20),
-        const Row(
+        Row(
           children: [
-            Icon(Icons.auto_awesome, color: Color(0xFF2D7770), size: 18),
+            Icon(Icons.auto_awesome, color: Theme.of(context).colorScheme.primary, size: 18),
             SizedBox(width: 6),
             Text(
               'A JOURNEY TO REMEMBER',
@@ -228,7 +228,7 @@ class _InfoTab extends StatelessWidget {
                 letterSpacing: 1.3,
                 fontSize: 10,
                 fontWeight: FontWeight.w800,
-                color: Color(0xFF2D7770),
+                color: Theme.of(context).colorScheme.primary,
               ),
             ),
           ],
@@ -238,16 +238,16 @@ class _InfoTab extends StatelessWidget {
         const SizedBox(height: 8),
         Row(
           children: [
-            const Icon(
+            Icon(
               Icons.location_on_outlined,
-              color: Color(0xFF64817A),
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
               size: 18,
             ),
             const SizedBox(width: 5),
             Expanded(
               child: Text(
                 item.subtitle,
-                style: const TextStyle(color: Color(0xFF687775)),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
             ),
           ],
@@ -262,7 +262,7 @@ class _InfoTab extends StatelessWidget {
                 avatar: const Icon(Icons.sell_outlined, size: 14),
                 label: Text(tag),
                 visualDensity: VisualDensity.compact,
-                backgroundColor: const Color(0xFFEAF1ED),
+                backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
                 side: BorderSide.none,
               ),
           ],
@@ -281,11 +281,11 @@ class _InfoTab extends StatelessWidget {
         ],
         // B-9 P02: 전체 후기, 줄 수 제한/말줄임 없음.
         const SizedBox(height: 14),
-        const Text(
+        Text(
           '여행 후기',
           style: TextStyle(
             fontWeight: FontWeight.w700,
-            color: Color(0xFF183B3A),
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
         const SizedBox(height: 6),
@@ -310,9 +310,9 @@ class _InfoTab extends StatelessWidget {
           label: const Text('여행 추억 카드 만들기'),
         ),
         if (!canCreateMemory(item, DateTime.now()))
-          const Text(
+          Text(
             memoryRestriction,
-            style: TextStyle(fontSize: 12, color: Color(0xFF687775)),
+            style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
       ],
     );

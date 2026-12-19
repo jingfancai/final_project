@@ -366,12 +366,20 @@ void main() {
         value: _Tiles.new,
         child: MaterialApp(
           home: Scaffold(
-            body: SingleChildScrollView(child: VisitedPlacesMap(items: trips)),
+            body: SingleChildScrollView(
+              key: const PageStorageKey('footprints'),
+              child: Builder(builder: (context) {
+                // Simulate a saved scroll offset before the city tile mounts.
+                PageStorage.of(context).writeState(context, 292.0);
+                return VisitedPlacesMap(items: trips);
+              }),
+            ),
           ),
         ),
       ),
     );
     await t.pumpAndSettle();
+    expect(find.text('도시별 여행 보기'), findsNothing);
     final crs = t.widget<FlutterMap>(find.byType(FlutterMap)).options.crs;
     expect(crs.wrapLng, isNull);
     expect(crs.replicatesWorldLongitude, isFalse);

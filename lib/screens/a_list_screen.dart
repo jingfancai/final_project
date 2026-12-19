@@ -1,5 +1,5 @@
 // 화면 A — 나의 여행 목록 · 디자인 가이드 대응표
-// A-1 Row + Text · 브랜드명과 프로필 영역 · P04
+// A-1 Row + IconButton · 브랜드명과 화면 설정 · P04
 // A-2 ListView + Card (TripCard) · 여행 카드 목록 · P02 · P06
 // A-3 GridView (≥600dp) · 넓은 화면 여행 카드 격자 · P07 · P08
 // A-4 LoadingView · 불러오는 중 표시 · P01
@@ -10,11 +10,13 @@
 // A-9 IconButton + AlertDialog + SnackBar · 즐겨찾기·삭제·실행 취소 · P03 · P05
 // A-10 Wrap + Chip · 전체 여행 통계 · P01 · P10
 // A-11 TripEditor · 여행 추가 · P05
-// A-13 LayoutBuilder + FilledButton · 여행 도구 모음 · P04 · P07
+// A-13 AppShell + IndexedStack · 여행 도구 모음 · P04 · P07
 // A-12 IconButton · 여행 새로고침 · P09
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../api.dart';
+import '../app_shell.dart';
+import '../design.dart';
 import '../models.dart';
 import '../widgets.dart';
 import '../trip_insights.dart';
@@ -23,6 +25,7 @@ import 'package:provider/provider.dart';
 import '../trip_store.dart';
 import '../trip_record.dart';
 import 'b_detail_screen.dart';
+import 'footprints.dart';
 import 'c_result_sheet.dart';
 import 'e_recommendations_dialog.dart';
 
@@ -31,11 +34,13 @@ const wideBreakpoint = 600.0;
 class ListScreen extends StatefulWidget {
   const ListScreen({
     super.key,
+    this.withNavigation = false,
     this.load = fetchItems,
     this.loadNotes = fetchNotes,
     this.lookup = geocode,
   });
 
+  final bool withNavigation;
   final ItemsLoader load;
   final NotesLoader loadNotes;
   final PlaceLookup lookup;
@@ -50,18 +55,19 @@ class _ListScreenState extends State<ListScreen> {
   late final bool _ownsStore;
   List<Item> get _items => _store.items;
   @override
-  void initState(){
+  void initState() {
     super.initState();
-    final shared=context.read<TripStore?>();
-    _ownsStore=shared==null;
-    _store=shared??TripStore.preview(widget.load);
-    if(_ownsStore) _store.reload();
+    final shared = context.read<TripStore?>();
+    _ownsStore = shared == null;
+    _store = shared ?? TripStore.preview(widget.load);
+    if (_ownsStore) _store.reload();
     var day = DateUtils.dateOnly(DateTime.now());
     _dayCheck = Timer.periodic(const Duration(minutes: 1), (_) {
       final today = DateUtils.dateOnly(DateTime.now());
-      if(day != today) setState(() => day = today);
+      if (day != today) setState(() => day = today);
     });
   }
+
   final _searchController = TextEditingController();
   String _query = '';
   bool _favoritesOnly = false;
@@ -72,20 +78,20 @@ class _ListScreenState extends State<ListScreen> {
       _items.where((item) => item.favorite).map((item) => item.id).toSet();
 
   @override
-  void dispose(){
+  void dispose() {
     _dayCheck.cancel();
-    if(_ownsStore) _store.dispose();
+    if (_ownsStore) _store.dispose();
     _searchController.dispose();
     super.dispose();
   }
 
-  Future<Item> _change(Item item)=>_store.save(item);
+  Future<Item> _change(Item item) => _store.save(item);
 
-  Future<bool> _action(Item item,{TripRecord? restore}) async {
+  Future<bool> _action(Item item, {TripRecord? restore}) async {
     if (_busyIds.contains(item.id)) return false;
     setState(() => _busyIds.add(item.id));
     try {
-      await _store.save(item,create:restore!=null,restore:restore);
+      await _store.save(item, create: restore != null, restore: restore);
       return true;
     } catch (error) {
       if (mounted) {
@@ -126,8 +132,8 @@ class _ListScreenState extends State<ListScreen> {
       ),
     );
     if (confirmed != true || !mounted) return;
-    if (_store.loading || !_items.any((row)=>row.id==item.id)) return;
-    final backup=_store.record(item.id);
+    if (_store.loading || !_items.any((row) => row.id == item.id)) return;
+    final backup = _store.record(item.id);
     if (!await _action(item.copyWith(deleted: true)) || !mounted) return;
     setState(() => _hadDeletion = true);
     final messenger = ScaffoldMessenger.of(context);
@@ -143,14 +149,14 @@ class _ListScreenState extends State<ListScreen> {
         action: SnackBarAction(
           label: '실행 취소',
           onPressed: () async {
-            final restored = await _action(item,restore:backup);
+            final restored = await _action(item, restore: backup);
             if (!restored && mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: const Text('복원하지 못했어요. 다시 시도해 주세요.'),
                   action: SnackBarAction(
                     label: '다시 시도',
-                    onPressed: () => _action(item,restore:backup),
+                    onPressed: () => _action(item, restore: backup),
                   ),
                 ),
               );
@@ -175,7 +181,7 @@ class _ListScreenState extends State<ListScreen> {
   }
 
   Future<void> _open(Item item) async {
-    if(_store.loading || !_items.any((row)=>row.id==item.id)) return;
+    if (_store.loading || !_items.any((row) => row.id == item.id)) return;
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
         builder: (_) => DetailScreen(
@@ -191,7 +197,7 @@ class _ListScreenState extends State<ListScreen> {
   }
 
   Future<void> _addTrip({TripSuggestion? suggestion}) async {
-    final id=DateTime.now().microsecondsSinceEpoch;
+    final id = DateTime.now().microsecondsSinceEpoch;
     await showDialog<Item>(
       context: context,
       barrierDismissible: false,
@@ -199,44 +205,107 @@ class _ListScreenState extends State<ListScreen> {
         initialTitle: suggestion?.title,
         initialDestination: suggestion?.destination,
         initialPlace: suggestion?.place,
-        initialTags: suggestion == null || suggestion.theme.isEmpty ? const [] : [suggestion.theme],
-        save: (item) => _store.save(item.copyWith(id:id), create: true),
+        initialTags: suggestion == null || suggestion.theme.isEmpty
+            ? const []
+            : [suggestion.theme],
+        save: (item) => _store.save(item.copyWith(id: id), create: true),
       ),
     );
   }
 
   Future<void> _recommendations() async {
-    final suggestion = await showDialog<TripSuggestion>(context: context, builder: (_) => RecommendationsDialog(lookup: widget.lookup));
+    final suggestion = await showDialog<TripSuggestion>(
+      context: context,
+      builder: (_) => RecommendationsDialog(lookup: widget.lookup),
+    );
     if (suggestion != null && mounted) await _addTrip(suggestion: suggestion);
   }
+
   Future<void> _recap() async {
     try {
       final items = _items;
       if (!mounted) return;
-      await showModalBottomSheet<void>(context: context, showDragHandle: true, isScrollControlled: true,
-        builder: (sheetContext) => ChangeNotifierProvider.value(value:_store,child:ResultSheet(items: items, onSelect: (item) {
-          Navigator.of(sheetContext).pop();
-          _open(item);
-        })));
+      await showModalBottomSheet<void>(
+        context: context,
+        showDragHandle: true,
+        isScrollControlled: true,
+        builder: (sheetContext) => ChangeNotifierProvider.value(
+          value: _store,
+          child: ResultSheet(
+            items: items,
+            onSelect: (item) {
+              Navigator.of(sheetContext).pop();
+              _open(item);
+            },
+          ),
+        ),
+      );
     } catch (_) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('여행 기록을 불러오지 못했어요.')));
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('여행 기록을 불러오지 못했어요.')));
+      }
     }
   }
+
   // A-13 P07: 동일한 버튼 크기와 간격, 좁은 창에서 적응 배치.
-  Widget _buildTripHeader() => LayoutBuilder(builder: (context, constraints) {
-    final style = FilledButton.styleFrom(backgroundColor: const Color(0xFFE4EFEB), foregroundColor: const Color(0xFF2D7770),
-      minimumSize: const Size(0, 40), padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)));
-    final recap = FilledButton(key: const ValueKey('open-recap'), style: style, onPressed: _recap, child: const Text('기록 모아보기'));
-    final recommendations = FilledButton(key: const ValueKey('open-recommendations'), style: style, onPressed: _recommendations, child: const Text('여행지 추천'));
-    final actions = constraints.maxWidth < 260
-      ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [recap, const SizedBox(height: 8), recommendations])
-      : Row(children: [Expanded(child: recap), const SizedBox(width: 8), Expanded(child: recommendations)]);
-    const title = Text('나의 여행', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: Color(0xFF183B3A)));
-    return constraints.maxWidth >= 560
-      ? Row(children: [title, const SizedBox(width: 24), Expanded(child: actions)])
-      : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [title, const SizedBox(height: 12), actions]);
-  });
+  Widget _buildTripHeader() => LayoutBuilder(
+    builder: (context, constraints) {
+      final style = FilledButton.styleFrom(
+        backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
+        foregroundColor: Theme.of(context).colorScheme.primary,
+        minimumSize: const Size(0, 40),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      );
+      final recap = FilledButton(
+        key: const ValueKey('open-recap'),
+        style: style,
+        onPressed: _recap,
+        child: const Text('기록 모아보기'),
+      );
+      final recommendations = FilledButton(
+        key: const ValueKey('open-recommendations'),
+        style: style,
+        onPressed: _recommendations,
+        child: const Text('여행지 추천'),
+      );
+      final actions = constraints.maxWidth < 260
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [recap, const SizedBox(height: 8), recommendations],
+            )
+          : Row(
+              children: [
+                Expanded(child: recap),
+                const SizedBox(width: 8),
+                Expanded(child: recommendations),
+              ],
+            );
+      final title = Text(
+        '나의 여행',
+        style: TextStyle(
+          fontSize: 24,
+          fontWeight: FontWeight.w800,
+          color: Theme.of(context).colorScheme.onSurface,
+        ),
+      );
+      return constraints.maxWidth >= 560
+          ? Row(
+              children: [
+                title,
+                const SizedBox(width: 24),
+                Expanded(child: actions),
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [title, const SizedBox(height: 12), actions],
+            );
+    },
+  );
 
   Widget _buildControls(List<Item> items, int resultCount) {
     final summary = _store.history;
@@ -246,35 +315,41 @@ class _ListScreenState extends State<ListScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            '전체 여행 통계',
-            style: TextStyle(
-              fontWeight: FontWeight.w700,
-              color: Color(0xFF183B3A),
+          if (!widget.withNavigation) ...[
+            Text(
+              '전체 여행 통계',
+              style: TextStyle(
+                fontWeight: FontWeight.w700,
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
             ),
-          ),
-          Wrap(
-            spacing: 8,
-            children: [
-              // A-10 P01
-              Chip(label: Text('총 여행 ${started.trips.length}')),
-              if (items.length != started.trips.length) Chip(label: Text('전체 기록 ${items.length}')),
-              Chip(label: Text('즐겨찾기 ${_favorites.length}')),
-              Chip(label: Text('예정 ${summary.upcoming}')),
-              Chip(label: Text('진행 ${summary.ongoing}')),
-              Chip(label: Text('완료 ${summary.completed}')),
-              if (summary.unknown > 0)
-                Chip(label: Text('날짜 미정 ${summary.unknown}')),
-              Chip(label: Text('여행일 합계 ${started.days}일')),
-              Chip(label: Text('방문 국가 ${started.ranking.length}개')),
-              Chip(label: Text('방문 도시 수 ${started.cityCount}개')),
-            ],
-          ),
-          const Text(
-            '출발한 여행부터 집계해요. 진행 중인 여행은 오늘까지 계산해요.',
-            style: TextStyle(fontSize: 11, color: Color(0xFF687775)),
-          ),
-          const SizedBox(height: 14),
+            Wrap(
+              spacing: 8,
+              children: [
+                // A-10 P01
+                Chip(label: Text('총 여행 ${started.trips.length}')),
+                if (items.length != started.trips.length)
+                  Chip(label: Text('전체 기록 ${items.length}')),
+                Chip(label: Text('즐겨찾기 ${_favorites.length}')),
+                Chip(label: Text('예정 ${summary.upcoming}')),
+                Chip(label: Text('진행 ${summary.ongoing}')),
+                Chip(label: Text('완료 ${summary.completed}')),
+                if (summary.unknown > 0)
+                  Chip(label: Text('날짜 미정 ${summary.unknown}')),
+                Chip(label: Text('여행일 합계 ${started.days}일')),
+                Chip(label: Text('방문 국가 ${started.ranking.length}개')),
+                Chip(label: Text('방문 도시 수 ${started.cityCount}개')),
+              ],
+            ),
+            Text(
+              '출발한 여행부터 집계해요. 진행 중인 여행은 오늘까지 계산해요.',
+              style: TextStyle(
+                fontSize: 11,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 14),
+          ],
           TextField(
             // A-7 P07
             key: const ValueKey('trip-search'),
@@ -296,7 +371,7 @@ class _ListScreenState extends State<ListScreen> {
                       },
                     ),
               filled: true,
-              fillColor: Colors.white,
+              fillColor: Theme.of(context).colorScheme.surfaceContainer,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
                 borderSide: BorderSide.none,
@@ -311,7 +386,11 @@ class _ListScreenState extends State<ListScreen> {
             children: [
               FilterChip(
                 // A-8 P07
-                label: const Text('즐겨찾기만'),
+                label: Text(
+                  widget.withNavigation
+                      ? '즐겨찾기만 · ${_favorites.length}'
+                      : '즐겨찾기만',
+                ),
                 selected: _favoritesOnly,
                 onSelected: (value) => setState(() => _favoritesOnly = value),
                 avatar: const Icon(Icons.bookmark_border, size: 18),
@@ -337,13 +416,18 @@ class _ListScreenState extends State<ListScreen> {
               ),
               Text(
                 '$resultCount개 표시',
-                style: const TextStyle(color: Color(0xFF687775)),
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
             ],
           ),
-          const Text(
+          Text(
             '각 여행 그룹 안에서 정렬됩니다.',
-            style: TextStyle(fontSize: 11, color: Color(0xFF687775)),
+            style: TextStyle(
+              fontSize: 11,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
         ],
       ),
@@ -372,15 +456,15 @@ class _ListScreenState extends State<ListScreen> {
                   style: TextStyle(
                     fontSize: titleFontSize,
                     fontWeight: FontWeight.w800,
-                    color: Color(0xFF183B3A),
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
                 const SizedBox(width: 8),
                 Text(
                   '${items.length}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
-                    color: Color(0xFF78908A),
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -440,39 +524,84 @@ class _ListScreenState extends State<ListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(listenable:_store,builder: (context,_)=>Scaffold(
-      body: SafeArea(
-        child: CustomScrollView(
-          slivers: [
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(22, 22, 22, 18),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.explore_rounded,
-                          color: Color(0xFF2D7770),
+    return ListenableBuilder(
+      listenable: _store,
+      builder: (context, _) {
+        final add = _store.loading || _store.saving ? null : () => _addTrip();
+        if (!widget.withNavigation) {
+          return Scaffold(
+            body: _list(context),
+            floatingActionButton: FloatingActionButton(
+              onPressed: add,
+              child: const Icon(Icons.add),
+            ),
+          );
+        }
+        return AppShell(
+          add: add,
+          pages: [
+            (context) => _list(context),
+            (context) => RecommendationsDialog(
+              lookup: widget.lookup,
+              onPlan: (suggestion) => _addTrip(suggestion: suggestion),
+            ),
+            (context) => Footprints(onSelect: _open),
+            (context) =>
+                ResultSheet(items: _items, onSelect: _open, embedded: true),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _list(BuildContext context) {
+    final home = widget.withNavigation;
+    return SafeArea(
+      bottom: !widget.withNavigation,
+      child: CustomScrollView(
+        key: const PageStorageKey('home'),
+        slivers: [
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(22, 22, 22, 18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      if (!home || MediaQuery.sizeOf(context).width >= 370)
+                        Icon(
+                          Icons.explore_outlined,
+                          color: Theme.of(context).colorScheme.primary,
                           size: 30,
                         ),
+                      if (!home || MediaQuery.sizeOf(context).width >= 370)
                         const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            'Travel Booklet',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.titleLarge
-                                ?.copyWith(fontSize: 23, letterSpacing: -0.7),
-                          ),
+                      Expanded(
+                        child: Text(
+                          'Travel Booklet',
+                          maxLines: home ? 2 : 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(
+                                fontSize: home ? 19 : 23,
+                                letterSpacing: -0.7,
+                              ),
                         ),
+                      ),
+                      IconButton(
+                        tooltip: '여행 새로고침',
+                        key: const ValueKey('refresh-trips'),
+                        onPressed: _busyIds.isEmpty ? _retry : null,
+                        icon: const Icon(Icons.refresh),
+                      ),
+                      if (home)
                         IconButton(
-                          tooltip: '여행 새로고침',
-                          key: const ValueKey('refresh-trips'),
-                          onPressed: _busyIds.isEmpty ? _retry : null,
-                          icon: const Icon(Icons.refresh),
-                        ),
+                          tooltip: '화면 설정',
+                          onPressed: () => showAppearance(context),
+                          icon: const Icon(Icons.settings_outlined),
+                        )
+                      else
                         InkWell(
                           onTap: () {
                             showDialog<void>(
@@ -493,190 +622,180 @@ class _ListScreenState extends State<ListScreen> {
                             );
                           },
                           borderRadius: BorderRadius.circular(30),
-                          child: const CircleAvatar(
+                          child: CircleAvatar(
                             radius: 19,
-                            backgroundColor: Color(0xFFDDEAE3),
+                            backgroundColor: Theme.of(
+                              context,
+                            ).colorScheme.secondaryContainer,
                             child: Icon(
                               Icons.person_outline,
-                              color: Color(0xFF183B3A),
+                              color: Theme.of(context).colorScheme.onSurface,
                             ),
                           ),
                         ),
-                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 28),
+                  Text(
+                    '여행은 지나가도,',
+                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                      fontSize: home ? 32 : 28,
                     ),
-                    const SizedBox(height: 28),
-                    Text(
-                      '여행은 지나가도,',
-                      style: Theme.of(
-                        context,
-                      ).textTheme.headlineMedium?.copyWith(fontSize: 28),
+                  ),
+                  Text(
+                    '추억은 남도록.',
+                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                      fontSize: home ? 32 : 28,
+                      color: Theme.of(context).colorScheme.primary,
                     ),
-                    Text(
-                      '추억은 남도록.',
-                      style: Theme.of(context).textTheme.headlineMedium
-                          ?.copyWith(
-                            fontSize: 28,
-                            color: const Color(0xFF2D7770),
-                          ),
-                    ),
-                    const SizedBox(height: 9),
-                    const Text(
-                      '나의 순간들을 한곳에 모아 보세요.',
-                      style: TextStyle(color: Color(0xFF687775), fontSize: 14),
-                    ),
-                    const SizedBox(height: 24),
-                    _buildTripHeader(),
-                  ],
-                ),
-              ),
-            ),
-
-            if(_store.skippedRecords>0)
-              SliverToBoxAdapter(child:TextButton(onPressed:_retry,child:Text('읽지 못한 여행 ${_store.skippedRecords}건 · 다시 시도'))),
-            if(_store.saving || (_store.loading && _items.isNotEmpty))
-              const SliverToBoxAdapter(child: LinearProgressIndicator()),
-            if(_store.loadError!=null && _items.isNotEmpty)
-              SliverToBoxAdapter(child:TextButton(onPressed:_retry,child:const Text('새로고침 실패 · 다시 시도'))),
-            SliverToBoxAdapter(
-              child: Builder(
-                builder: (context) {
-                  if (_store.loading && _items.isEmpty) {
-                    return const SizedBox(
-                      height: 260,
-                      child: LoadingView(label: '여행 기록을 불러오는 중…'),
-                    );
-                  }
-
-                  if (_store.loadError!=null && _items.isEmpty) {
-                    return SizedBox(
-                      height: 300,
-                      child: ErrorView(
-                        title: '여행 기록을 불러오지 못했어요.',
-                        message: '${_store.loadError}',
-                        onRetry: _retry,
-                      ),
-                    );
-                  }
-
-                  final items = _items
-                      .where((item) => !item.deleted)
-                      .toList();
-                  final visible = selectTrips(
-                    items,
-                    query: _query,
-                    favorites: _favorites,
-                    favoritesOnly: _favoritesOnly,
-                    sort: _sort,
-                  );
-                  final today = DateTime.now();
-
-                  final upcomingTrips = visible
-                      .where(
-                        (item) =>
-                            tripStatus(item, today) == TripStatus.upcoming,
-                      )
-                      .toList();
-
-                  final ongoingTrips = visible
-                      .where(
-                        (item) => tripStatus(item, today) == TripStatus.ongoing,
-                      )
-                      .toList();
-
-                  final pastTrips = visible
-                      .where(
-                        (item) => tripStatus(item, today) == TripStatus.past,
-                      )
-                      .toList();
-
-                  return LayoutBuilder(
-                    builder: (context, constraints) {
-                      final wide = constraints.maxWidth >= wideBreakpoint;
-
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _buildControls(items, visible.length),
-                          if (visible.isEmpty)
-                            Padding(
-                              padding: const EdgeInsets.all(22),
-                              child: Column(
-                                children: [
-                                  EmptyView(
-                                    message: items.isEmpty
-                                        ? (_hadDeletion
-                                              ? '표시할 여행이 없어요. 삭제는 아래에서 실행 취소할 수 있어요.'
-                                              : '아직 여행 기록이 없어요. 첫 번째 여행을 기록해 보세요.')
-                                        : '검색 조건에 맞는 여행이 없어요.',
-                                  ),
-                                  if (items.isNotEmpty)
-                                    TextButton(
-                                      onPressed: _resetFilters,
-                                      child: const Text('검색·필터 초기화'),
-                                    ),
-                                ],
-                              ),
-                            ),
-                          _buildTripSection(
-                            title: '다가오는 여행',
-                            items: upcomingTrips,
-                            wide: wide,
-                          ),
-                          _buildTripSection(
-                            title: '진행 중인 여행',
-                            items: ongoingTrips,
-                            wide: wide,
-                          ),
-                          _buildTripSection(
-                            title: '지난 여행',
-                            items: pastTrips,
-                            wide: wide,
-                          ),
-                          _buildTripSection(
-                            title: '날짜 미정',
-                            titleFontSize: 19,
-                            items: visible
-                                .where(
-                                  (item) =>
-                                      tripStatus(item, today) ==
-                                      TripStatus.unknown,
-                                )
-                                .toList(),
-                            wide: wide,
-                          ),
-                        ],
-                      );
-                    },
-                  );
-                },
-              ),
-            ),
-
-            const SliverToBoxAdapter(
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(22, 4, 22, 24),
-                child: Center(
-                  child: Text(
-                    'YOUR JOURNEY, YOUR STORY',
+                  ),
+                  const SizedBox(height: 9),
+                  Text(
+                    '나의 순간들을 한곳에 모아 보세요.',
                     style: TextStyle(
-                      fontSize: 10,
-                      letterSpacing: 2,
-                      color: Color(0xFF8A9995),
-                      fontWeight: FontWeight.w700,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      fontSize: 14,
                     ),
+                  ),
+                  const SizedBox(height: 24),
+                  if (!home) _buildTripHeader(),
+                ],
+              ),
+            ),
+          ),
+
+          if (_store.skippedRecords > 0)
+            SliverToBoxAdapter(
+              child: TextButton(
+                onPressed: _retry,
+                child: Text('읽지 못한 여행 ${_store.skippedRecords}건 · 다시 시도'),
+              ),
+            ),
+          if (_store.saving || (_store.loading && _items.isNotEmpty))
+            const SliverToBoxAdapter(child: LinearProgressIndicator()),
+          if (_store.loadError != null && _items.isNotEmpty)
+            SliverToBoxAdapter(
+              child: TextButton(
+                onPressed: _retry,
+                child: const Text('새로고침 실패 · 다시 시도'),
+              ),
+            ),
+          SliverToBoxAdapter(
+            child: Builder(
+              builder: (context) {
+                if (_store.loading && _items.isEmpty) {
+                  return const SizedBox(
+                    height: 260,
+                    child: LoadingView(label: '여행 기록을 불러오는 중…', skeleton: true),
+                  );
+                }
+
+                if (_store.loadError != null && _items.isEmpty) {
+                  return SizedBox(
+                    height: 300,
+                    child: ErrorView(
+                      title: '여행 기록을 불러오지 못했어요.',
+                      message: '${_store.loadError}',
+                      onRetry: _retry,
+                    ),
+                  );
+                }
+
+                final items = _items.where((item) => !item.deleted).toList();
+                final visible = selectTrips(
+                  items,
+                  query: _query,
+                  favorites: _favorites,
+                  favoritesOnly: _favoritesOnly,
+                  sort: _sort,
+                );
+                final today = DateTime.now();
+
+                const labels = {
+                  TripStatus.upcoming: '다가오는 여행',
+                  TripStatus.ongoing: '진행 중인 여행',
+                  TripStatus.past: '지난 여행',
+                  TripStatus.unknown: '날짜 미정',
+                };
+
+                final groups = {
+                  for (final status in labels.keys) status: <Item>[],
+                };
+                for (final item in visible) {
+                  groups[tripStatus(item, today)]!.add(item);
+                }
+
+                return LayoutBuilder(
+                  builder: (context, constraints) {
+                    final wide = constraints.maxWidth >= wideBreakpoint;
+
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _buildControls(items, visible.length),
+                        if (visible.isEmpty)
+                          Padding(
+                            padding: const EdgeInsets.all(22),
+                            child: Column(
+                              children: [
+                                EmptyView(
+                                  message: items.isEmpty
+                                      ? (_hadDeletion
+                                            ? '표시할 여행이 없어요. 삭제는 아래에서 실행 취소할 수 있어요.'
+                                            : '아직 여행 기록이 없어요. 첫 번째 여행을 기록해 보세요.')
+                                      : '검색 조건에 맞는 여행이 없어요.',
+                                ),
+                                if (items.isNotEmpty)
+                                  TextButton(
+                                    onPressed: _resetFilters,
+                                    child: const Text('검색·필터 초기화'),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        for (final entry in labels.entries)
+                          if (groups[entry.key]!.isNotEmpty)
+                            _buildTripSection(
+                              title: entry.value,
+                              items: groups[entry.key]!,
+                              titleFontSize: entry.key == TripStatus.unknown
+                                  ? 19
+                                  : 24,
+                              wide: wide,
+                            ),
+                      ],
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(22, 4, 22, 24),
+              child: Center(
+                child: Text(
+                  'YOUR JOURNEY, YOUR STORY',
+                  style: TextStyle(
+                    fontSize: 10,
+                    letterSpacing: 2,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
             ),
-          ],
-        ),
+          ),
+          if (widget.withNavigation)
+            SliverToBoxAdapter(
+              child: SizedBox(
+                height: MediaQuery.paddingOf(context).bottom + (home ? 96 : 20),
+              ),
+            ),
+        ],
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _store.loading || _store.saving ? null : () => _addTrip(),
-        backgroundColor: const Color(0xFF2F8179),
-        child: const Icon(Icons.add, color: Colors.white),
-      ),
-    ));
+    );
   }
 }
 
@@ -729,7 +848,7 @@ class TripCard extends StatelessWidget {
                   tooltip: favorite ? '즐겨찾기 해제' : '즐겨찾기 추가',
                   isSelected: favorite,
                   onPressed: onFavorite,
-                  color: const Color(0xFF2D7770),
+                  color: Theme.of(context).colorScheme.primary,
                   icon: Icon(favorite ? Icons.bookmark : Icons.bookmark_border),
                 ),
               if (onDelete != null)
@@ -737,9 +856,9 @@ class TripCard extends StatelessWidget {
                   key: ValueKey('delete-${item.id}'),
                   tooltip: '여행 삭제',
                   onPressed: onDelete,
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.delete_outline,
-                    color: Color(0xFF687775),
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
             ],
@@ -747,10 +866,10 @@ class TripCard extends StatelessWidget {
           const SizedBox(height: 5),
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.place_outlined,
                 size: 15,
-                color: Color(0xFF64817A),
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
               const SizedBox(width: 4),
               Expanded(
@@ -758,8 +877,8 @@ class TripCard extends StatelessWidget {
                   item.subtitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Color(0xFF687775),
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                     fontSize: 12,
                   ),
                 ),
@@ -778,13 +897,13 @@ class TripCard extends StatelessWidget {
                     vertical: 5,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEAF1ED),
+                    color: Theme.of(context).colorScheme.secondaryContainer,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
                     tag,
-                    style: const TextStyle(
-                      color: Color(0xFF42665E),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurface,
                       fontSize: 10,
                       fontWeight: FontWeight.w600,
                     ),

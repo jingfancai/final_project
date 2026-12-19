@@ -199,11 +199,11 @@ class _TripPhotoGalleryState extends State<TripPhotoGallery> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Row(
+        Row(
           children: [
             Icon(
               Icons.photo_library_outlined,
-              color: Color(0xFF2D7770),
+              color: Theme.of(context).colorScheme.primary,
               size: 25,
             ),
             SizedBox(width: 12),
@@ -215,13 +215,13 @@ class _TripPhotoGalleryState extends State<TripPhotoGallery> {
                     '순간을 다시 꺼내 보기',
                     style: TextStyle(
                       fontWeight: FontWeight.w800,
-                      color: Color(0xFF183B3A),
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                   SizedBox(height: 4),
                   Text(
                     '사진과 짧은 기록으로 여행의 흐름을 돌아보세요.',
-                    style: TextStyle(fontSize: 12, color: Color(0xFF687775)),
+                    style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
                   ),
                 ],
               ),
@@ -282,8 +282,8 @@ class _TripPhotoGalleryState extends State<TripPhotoGallery> {
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
                         color: _page == index
-                            ? const Color(0xFF2D7770)
-                            : const Color(0xFFDDEAE3),
+                            ? Theme.of(context).colorScheme.primary
+                            : Theme.of(context).colorScheme.secondaryContainer,
                         width: 2,
                       ),
                     ),
@@ -334,14 +334,14 @@ class _TripPhotoGalleryState extends State<TripPhotoGallery> {
               ),
               Text(
                 '${photos.length} / 5장',
-                style: const TextStyle(fontSize: 12, color: Color(0xFF687775)),
+                style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
             ],
           ),
           if (photos.isEmpty)
-            const Text(
+            Text(
               '추가한 사진은 여행 서버에 저장돼요.',
-              style: TextStyle(fontSize: 11, color: Color(0xFF687775)),
+              style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
           if (!canPick)
             const Text(
@@ -356,7 +356,7 @@ class _TripPhotoGalleryState extends State<TripPhotoGallery> {
               tripStatus(widget.item, DateTime.now()) == TripStatus.upcoming
                   ? '예정된 여행은 목적지 기본 사진만 표시해요. 여행 시작 후 사진을 추가할 수 있어요.'
                   : '여행 날짜를 확인하면 사진을 추가할 수 있어요.',
-              style: const TextStyle(fontSize: 11, color: Color(0xFF687775)),
+              style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
           ),
       ],

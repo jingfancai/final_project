@@ -157,6 +157,8 @@ class VisitedCity {
   VisitedCity(this.destination);
   final DestinationInfo destination;
   final List<Item> trips = [];
+  bool ongoingAt(DateTime day) =>
+      trips.any((trip) => tripStatus(trip, day) == TripStatus.ongoing);
 }
 
 /// One marker per canonical city; aliases share a key, regions stay excluded.

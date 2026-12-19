@@ -61,7 +61,7 @@ class _WeatherCardState extends State<WeatherCard> {
     width: double.infinity,
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(
-      color: const Color(0xFFEAF3EF),
+      color: Theme.of(context).colorScheme.surfaceContainer,
       borderRadius: BorderRadius.circular(16),
     ),
     child: FutureBuilder<Weather?>(
@@ -97,11 +97,11 @@ class _WeatherCardState extends State<WeatherCard> {
           children: [
             Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Text(
                     '현지 현재 날씨',
                     style: TextStyle(
-                      color: Color(0xFF183B3A),
+                      color: Theme.of(context).colorScheme.onSurface,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -118,7 +118,7 @@ class _WeatherCardState extends State<WeatherCard> {
               runSpacing: 4,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Icon(condition.icon, color: const Color(0xFF2D7770)),
+                Icon(condition.icon, color: Theme.of(context).colorScheme.primary),
                 Text(
                   temp(data.temperature),
                   style: Theme.of(context).textTheme.titleLarge,

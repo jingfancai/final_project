@@ -2,13 +2,14 @@
 //   LoadingView  불러오는 중   P01 시스템 상태의 가시성 (예)
 //   ErrorView    오류 + 다시 시도   P09 오류 인식·진단·복구 (예)
 //   EmptyView    빈 목록 안내   P01 (예)
-// TODO: 문구는 디자인 가이드 글의 명칭 그대로 바꾼다.
+
 import 'package:flutter/material.dart';
 import 'destinations.dart';
 
 /// 로딩 상태
 class LoadingView extends StatelessWidget {
-  const LoadingView({super.key, this.label = '불러오는 중…'});
+  const LoadingView({super.key, this.label = '불러오는 중…', this.skeleton = false});
+  final bool skeleton;
 
   final String label;
 
@@ -18,7 +19,23 @@ class LoadingView extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const CircularProgressIndicator(),
+          if (skeleton) ...[
+            for (final width in [220.0, 148.0])
+              Container(
+                height: 14,
+                width: width,
+                margin: const EdgeInsets.only(bottom: 10),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(7),
+                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                ),
+              ),
+            const SizedBox(height: 10),
+          ],
+          const SizedBox.square(
+            dimension: 24,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
           const SizedBox(height: 12),
           Text(label),
         ],
@@ -48,7 +65,11 @@ class ErrorView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.wifi_off, size: 48),
+            Icon(
+              Icons.wifi_off_outlined,
+              size: 40,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
             const SizedBox(height: 12),
             Text(title, style: Theme.of(context).textTheme.titleMedium),
             if (message.isNotEmpty) ...[
@@ -82,7 +103,11 @@ class EmptyView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.inbox_outlined, size: 48),
+            Icon(
+              Icons.inbox_outlined,
+              size: 40,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
             const SizedBox(height: 12),
             Text(message, textAlign: TextAlign.center),
           ],

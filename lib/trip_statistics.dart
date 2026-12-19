@@ -84,8 +84,8 @@ class TripStatistics {
       final region =
           countriesByCode[p.countryCode.toUpperCase()]?.continent ?? '미분류';
       distribution[region] = distribution[region]! + 1;
-      final country = countriesByCode[p.countryCode.toUpperCase()]?.name ??
-          p.countryName;
+      final country =
+          countriesByCode[p.countryCode.toUpperCase()]?.name ?? p.countryName;
       cityLabels.putIfAbsent(region, () => []).add('$country · ${p.cityName}');
       if (p.hasCoordinates) markers.add(city);
     }
