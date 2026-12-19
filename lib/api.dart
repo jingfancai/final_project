@@ -79,12 +79,27 @@ class TripApi {
     }
   }
 
+  int skippedRecords = 0;
   Future<List<TripRecord>> records() async {
     final rows = await _list('items');
-    final records = rows.map(_record).toList();
-    if (records.map((r) => r.item.id).toSet().length != records.length) {
-      throw const ApiException('여행 번호가 중복되었어요.');
+    final records = <TripRecord>[];
+    final seen = <int>{};
+    final duplicates = <int>{};
+    for (final row in rows) {
+      try {
+        final record = _record(row);
+        if (!seen.add(record.item.id)) duplicates.add(record.item.id);
+        records.add(record);
+      } on ApiException {
+        // Never overwrite a broken record with a partially decoded trip.
+        continue;
+      }
     }
+    records.removeWhere((r) => duplicates.contains(r.item.id));
+    if (rows.isNotEmpty && records.isEmpty) {
+      throw const ApiException('여행 데이터 형식이 올바르지 않아요.');
+    }
+    skippedRecords = rows.length - records.length;
     return records;
   }
 

@@ -32,6 +32,19 @@ class _TripEditorState extends State<TripEditor> {
   bool _saving = false;
   String? _error;
   TripSuggestion? _picked;
+  late final List<DestinationInfo> _stops=[...?widget.item?.stops];
+  Future<void> _addStop() async {
+    final suggestion=await showDialog<TripSuggestion>(context:context,builder:(_)=>const RecommendationsDialog());
+    if(!mounted || suggestion==null)return;
+    final place=suggestion.place??resolveDestination(suggestion.destination);
+    if(place==null)return;
+    final key=place.cityKey??place.countryCode;
+    if([?_place,..._stops].any((p)=>(p.cityKey??p.countryCode)==key)){
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('이미 선택한 여행지예요.')));
+      return;
+    }
+    setState(()=>_stops.add(place));
+  }
 
   Future<void> _changePlace() async {
     final next = await showDialog<TripSuggestion>(
@@ -137,6 +150,7 @@ class _TripEditorState extends State<TripEditor> {
           // Changing dates to future/invalid clears the review when saving.
           review: _reviewAllowed ? _review.text.trim() : '',
           selectedPlace: destination,
+          stops:List.unmodifiable(_stops.where((p)=>(p.cityKey??p.countryCode)!=(destination?.cityKey??destination?.countryCode))),
           destination: _destination.text.trim(),
           countryCode: destination?.countryCode ?? '',
           image: destination?.photoUrl ?? defaultTripPhoto,
@@ -242,6 +256,10 @@ class _TripEditorState extends State<TripEditor> {
                     place: place,
                     status: widget.item == null ? TripStatus.upcoming : tripStatus(_draft, DateTime.now()),
                   ),
+                for(final stop in _stops)
+                  InputChip(label:Text('${stop.cityName} · ${stop.countryName}',overflow:TextOverflow.ellipsis),
+                    onDeleted:_saving?null:()=>setState(()=>_stops.remove(stop))),
+                TextButton.icon(onPressed:_saving?null:_addStop,icon:const Icon(Icons.add_location_alt_outlined),label:const Text('경유지 추가')),
                 _field(
                   'trip-start',
                   '출발 날짜 (YYYY-MM-DD)',

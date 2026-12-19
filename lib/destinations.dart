@@ -29,12 +29,12 @@ class DestinationInfo {
   final double? latitude;
   final double? longitude;
   String get cityName => aliases[1];
-  bool get hasCoordinates => latitude != null && longitude != null;
+  bool get hasCoordinates => latitude != null && longitude != null && latitude!.abs()<=90 && longitude!.abs()<=180;
   // Regions/islands have no city ID and do not inflate visited city counts.
   final String? cityId;
   final int? geoId;
   final String region;
-  String? get cityKey => cityId == null ? null : '$countryCode/$cityId';
+  String? get cityKey => cityId == null ? null : '${countryCode.toUpperCase()}/$cityId';
 }
 
 /// Validates the bundled JSON once; lookups remain synchronous and exact.

@@ -146,8 +146,7 @@ Iterable<DestinationInfo> _visitedDestinations(
   DateTime today,
 ) => items
     .where((item) => isVisitedTrip(item, today))
-    .map((item) => item.destinationInfo)
-    .nonNulls;
+    .expand((item) => item.places);
 
 /// Shared by statistics and the local map: valid dates, already started, not deleted.
 bool isVisitedTrip(Item item, DateTime today) =>
@@ -162,14 +161,31 @@ class VisitedCity {
 
 /// One marker per canonical city; aliases share a key, regions stay excluded.
 List<VisitedCity> visitedCities(List<Item> items, DateTime today) {
+  return groupCities(
+    items.where((item) => isVisitedTrip(item, today)),
+  ).where((city) => city.destination.hasCoordinates).toList();
+}
+
+/// One shared identity for charts and markers. Prefer a geocoded occurrence.
+List<VisitedCity> groupCities(Iterable<Item> items) {
   final cities = <String, VisitedCity>{};
-  for (final item in items.where((item) => isVisitedTrip(item, today))) {
-    final destination = item.destinationInfo;
-    final key = destination?.cityKey;
-    if (destination == null || key == null || !destination.hasCoordinates) {
-      continue;
+  for (final item in items) {
+    for (final place in item.places) {
+      final key = place.cityKey;
+      if (key == null ||
+          place.cityId!.trim().isEmpty ||
+          place.aliases.length < 2) {
+        continue;
+      }
+      final existing = cities[key];
+      if (existing == null ||
+          (!existing.destination.hasCoordinates && place.hasCoordinates)) {
+        cities[key] = VisitedCity(place)
+          ..trips.addAll(existing?.trips ?? const <Item>[]);
+      }
+      final trips = cities[key]!.trips;
+      if (trips.isEmpty || trips.last.id != item.id) trips.add(item);
     }
-    (cities[key] ??= VisitedCity(destination)).trips.add(item);
   }
   return cities.values.toList()
     ..sort((a, b) => a.destination.cityName.compareTo(b.destination.cityName));

@@ -3,6 +3,7 @@ import 'api.dart';
 import 'models.dart';
 import 'trip_record.dart';
 import 'trip_plans.dart';
+import 'trip_statistics.dart';
 
 class TripStore extends ChangeNotifier {
   TripStore(TripApi api) : _api = api, _preview = null;
@@ -14,6 +15,20 @@ class TripStore extends ChangeNotifier {
   List<Item> get items => [for (final r in _rows.values) r.item];
   TripRecord record(int id) =>
       _rows[id] ?? (throw const ApiException('여행을 찾을 수 없어요.'));
+  TripHistory? _history;
+  int skippedRecords = 0;
+  TripHistory get history {
+    final today = DateTime.now();
+    final cached = _history;
+    if (cached != null &&
+        cached.day == DateTime.utc(today.year, today.month, today.day)) {
+      return cached;
+    }
+    final history = TripHistory(items, today);
+    _history = history;
+    return history;
+  }
+
   bool loading = false, saving = false;
   Object? loadError, writeError;
   int _next = -1;
@@ -47,6 +62,8 @@ class TripStore extends ChangeNotifier {
           : demoState == 'empty'
           ? <TripRecord>[]
           : await api.records();
+      _history = null;
+      skippedRecords = api?.skippedRecords ?? 0;
       _rows = {
         for (final r in rows)
           if (!r.item.deleted) r.item.id: r,
@@ -101,6 +118,7 @@ class TripStore extends ChangeNotifier {
       final saved = _api == null
           ? draft
           : await _api.write(draft, create: create);
+      _history = null;
       if (item.deleted) {
         _rows.remove(item.id);
       } else {

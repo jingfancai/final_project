@@ -8,12 +8,15 @@ import 'trip_insights.dart';
 
 /// C-6: one map for the visit history or a single destination preview.
 class VisitedPlacesMap extends StatefulWidget {
-  const VisitedPlacesMap({super.key, required this.items}) : focus = null;
+  const VisitedPlacesMap({super.key, required this.items, this.markers})
+    : focus = null;
   const VisitedPlacesMap.preview({super.key, required DestinationInfo place})
-    : focus = place,
+    : markers = null,
+      focus = place,
       items = const [];
   final DestinationInfo? focus;
   final List<Item> items;
+  final List<VisitedCity>? markers;
   @override
   State<VisitedPlacesMap> createState() => _VisitedPlacesMapState();
 }
@@ -136,7 +139,7 @@ class _VisitedPlacesMapState extends State<VisitedPlacesMap> {
   Widget build(BuildContext context) {
     final focus = widget.focus;
     final cities = focus == null
-        ? visitedCities(widget.items, DateTime.now())
+        ? widget.markers ?? visitedCities(widget.items, DateTime.now())
         : [if (focus.hasCoordinates) VisitedCity(focus)];
     final tiles = context.watch<TileFactory?>();
     final online = tiles != null && cities.isNotEmpty;
@@ -302,7 +305,7 @@ class _VisitedPlacesMapState extends State<VisitedPlacesMap> {
           const SizedBox(height: 8),
           Text(
             cities.isEmpty
-                ? '표시할 방문 도시가 없어요. 시작한 여행의 인식된 도시만 표시해요.'
+                ? '표시할 방문 도시가 없어요. 위치 정보가 있는 도시만 표시해요.'
                 : '표시된 도시 ${cities.length}개 · 확대·축소·드래그할 수 있어요. 표시를 눌러 여행을 확인하세요.',
             style: const TextStyle(fontSize: 11, color: Color(0xFF687775)),
           ),
