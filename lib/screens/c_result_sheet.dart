@@ -1,5 +1,5 @@
 // 화면 C — 여행 추억 카드 · 디자인 가이드 대응표
-// C-1 showModalBottomSheet + SafeArea · 여행 회고 모달 · P03
+// C-1 SafeArea + SingleChildScrollView · 여행 통계 탭 · P03
 // C-2 Text · 여행 제목과 회고 안내 · P02
 // C-3 Row + _StatCard · 여행 통계 카드 · P01
 // C-4 Text · 전체 여행 제목 · P06
@@ -21,8 +21,14 @@ import '../visited_places_map.dart';
 import '../travel_memory_card.dart';
 
 class ResultSheet extends StatefulWidget {
-  const ResultSheet({super.key, required this.items, required this.onSelect});
+  const ResultSheet({
+    super.key,
+    this.embedded = false,
+    required this.items,
+    required this.onSelect,
+  });
 
+  final bool embedded;
   final List<Item> items;
   final ValueChanged<Item> onSelect;
 
@@ -91,18 +97,23 @@ class _ResultSheetState extends State<ResultSheet> {
     return SafeArea(
       child: ConstrainedBox(
         constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(context).height * .85,
+          maxHeight: widget.embedded
+              ? double.infinity
+              : MediaQuery.sizeOf(context).height * .85,
         ),
         child: SingleChildScrollView(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+            padding: EdgeInsets.fromLTRB(20, widget.embedded ? 20 : 0, 20, 20),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Row(
+                Row(
                   children: [
-                    Icon(Icons.auto_awesome, color: Color(0xFF2D7770)),
+                    Icon(
+                      Icons.auto_awesome,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
                     SizedBox(width: 8),
                     Text(
                       'TRAVEL RECAP',
@@ -110,7 +121,7 @@ class _ResultSheetState extends State<ResultSheet> {
                         letterSpacing: 1.4,
                         fontSize: 11,
                         fontWeight: FontWeight.w800,
-                        color: Color(0xFF2D7770),
+                        color: Theme.of(context).colorScheme.primary,
                       ),
                     ),
                   ],
@@ -119,13 +130,15 @@ class _ResultSheetState extends State<ResultSheet> {
 
                 Text(
                   '나의 여행 통계',
-                  style: text.headlineMedium?.copyWith(fontSize: 25),
+                  style: text.headlineMedium?.copyWith(
+                    fontSize: widget.embedded ? 32 : 25,
+                  ),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   '여행을 시작한 날부터 통계에 반영해요. 진행 중인 여행은 오늘까지의 일수만 계산해요.\n전체 일정 중 진행 ${history.ongoing}건 · 예정 ${history.upcoming}건',
-                  style: const TextStyle(
-                    color: Color(0xFF536E68),
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                     fontSize: 13,
                   ),
                 ),
@@ -157,7 +170,9 @@ class _ResultSheetState extends State<ResultSheet> {
                             key: ValueKey('stats-year-$option'),
                             label: Text(option == null ? '전체' : '$option년'),
                             selected: year == option,
-                            selectedColor: const Color(0xFFCFE8E4),
+                            selectedColor: Theme.of(
+                              context,
+                            ).colorScheme.secondaryContainer,
                             onSelected: (_) => setState(() => _year = option),
                           ),
                         ),
@@ -206,24 +221,25 @@ class _ResultSheetState extends State<ResultSheet> {
                 ),
                 StatisticsCharts(stats: stats, history: history, year: year),
                 const SizedBox(height: 20),
-                if (stats.cityCount > stats.markers.length)
-                  Text(
-                    '위치 정보가 없는 도시 ${stats.cityCount - stats.markers.length}곳은 지도에서 제외했어요.',
+                if (!widget.embedded) ...[
+                  if (stats.cityCount > stats.markers.length)
+                    Text(
+                      '위치 정보가 없는 도시 ${stats.cityCount - stats.markers.length}곳은 지도에서 제외했어요.',
+                    ),
+                  VisitedPlacesMap(
+                    key: ValueKey(year),
+                    items: stats.trips,
+                    markers: stats.markers,
                   ),
-                VisitedPlacesMap(
-                  key: ValueKey(year),
-                  items: stats.trips,
-                  markers: stats.markers,
-                ),
-                const SizedBox(height: 20),
-
-                const Text(
+                  const SizedBox(height: 20),
+                ],
+                Text(
                   'ALL MY TRIPS',
                   style: TextStyle(
                     fontSize: 11,
                     letterSpacing: 1.2,
                     fontWeight: FontWeight.w800,
-                    color: Color(0xFF2D7770),
+                    color: Theme.of(context).colorScheme.primary,
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -238,7 +254,7 @@ class _ResultSheetState extends State<ResultSheet> {
                     final item = activeItems[index];
 
                     return Material(
-                      color: const Color(0xFFF0F3EF),
+                      color: Theme.of(context).colorScheme.surfaceContainer,
                       borderRadius: BorderRadius.circular(14),
                       child: InkWell(
                         borderRadius: BorderRadius.circular(14),
@@ -264,9 +280,11 @@ class _ResultSheetState extends State<ResultSheet> {
                                       item.title,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontWeight: FontWeight.w800,
-                                        color: Color(0xFF183B3A),
+                                        color: Theme.of(
+                                          context,
+                                        ).colorScheme.onSurface,
                                       ),
                                     ),
                                     const SizedBox(height: 5),
@@ -274,9 +292,11 @@ class _ResultSheetState extends State<ResultSheet> {
                                       item.subtitle,
                                       maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 11,
-                                        color: Color(0xFF687775),
+                                        color: Theme.of(
+                                          context,
+                                        ).colorScheme.onSurfaceVariant,
                                       ),
                                     ),
                                     TextButton.icon(
@@ -293,19 +313,21 @@ class _ResultSheetState extends State<ResultSheet> {
                                       label: const Text('여행 추억 카드 만들기'),
                                     ),
                                     if (!canCreateMemory(item, DateTime.now()))
-                                      const Text(
+                                      Text(
                                         memoryRestriction,
                                         style: TextStyle(
                                           fontSize: 10,
-                                          color: Color(0xFF687775),
+                                          color: Theme.of(
+                                            context,
+                                          ).colorScheme.onSurfaceVariant,
                                         ),
                                       ),
                                   ],
                                 ),
                               ),
-                              const Icon(
+                              Icon(
                                 Icons.chevron_right,
-                                color: Color(0xFF2D7770),
+                                color: Theme.of(context).colorScheme.primary,
                               ),
                             ],
                           ),
@@ -317,13 +339,14 @@ class _ResultSheetState extends State<ResultSheet> {
 
                 const SizedBox(height: 8),
 
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('닫기'),
+                if (!widget.embedded)
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: const Text('닫기'),
+                    ),
                   ),
-                ),
               ],
             ),
           ),
@@ -349,12 +372,12 @@ class _StatCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
       decoration: BoxDecoration(
-        color: const Color(0xFFF0F3EF),
+        color: Theme.of(context).colorScheme.surfaceContainer,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
         children: [
-          Icon(icon, color: const Color(0xFF2D7770)),
+          Icon(icon, color: Theme.of(context).colorScheme.primary),
           const SizedBox(width: 9),
           Expanded(
             child: Column(
@@ -364,18 +387,18 @@ class _StatCard extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   child: Text(
                     number,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 21,
                       fontWeight: FontWeight.w800,
-                      color: Color(0xFF183B3A),
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                 ),
                 Text(
                   label,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
-                    color: Color(0xFF536E68),
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],

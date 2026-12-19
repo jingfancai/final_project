@@ -6,9 +6,6 @@ import 'package:flutter/material.dart';
 import 'models.dart';
 import 'trip_plans.dart';
 
-const _ink = Color(0xFF183B3A);
-const _teal = Color(0xFF2D7770);
-const _muted = Color(0xFF687775);
 
 String formatPlanTime(String time) {
   final parts = time.split(':');
@@ -104,31 +101,31 @@ class _TravelPlansSectionState extends State<TravelPlansSection> {
     return Container(
       key: const ValueKey('travel-plans-section'),
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(color: const Color(0xFFF0F5F1), borderRadius: BorderRadius.circular(22)),
+      decoration: BoxDecoration(color: Theme.of(context).colorScheme.surfaceContainer, borderRadius: BorderRadius.circular(22)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          const Icon(Icons.route_outlined, color: _teal), const SizedBox(width: 10),
-          Expanded(child: Text('여행 계획', style: Theme.of(context).textTheme.titleLarge?.copyWith(color: _ink))),
-          Text('${plans.where((plan) => plan.completed).length}/${plans.length}', key: const ValueKey('plan-progress'), style: const TextStyle(color: _teal, fontWeight: FontWeight.w800)),
+          Icon(Icons.route_outlined, color: Theme.of(context).colorScheme.primary), const SizedBox(width: 10),
+          Expanded(child: Text('여행 계획', style: Theme.of(context).textTheme.titleLarge?.copyWith(color: Theme.of(context).colorScheme.onSurface))),
+          Text('${plans.where((plan) => plan.completed).length}/${plans.length}', key: const ValueKey('plan-progress'), style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w800)),
         ]),
         const SizedBox(height: 10),
         LinearProgressIndicator(value: plans.isEmpty ? 0 : plans.where((plan) => plan.completed).length / plans.length, semanticsLabel: '계획 완료 진행률'),
         const SizedBox(height: 10),
         Text(editable ? '오늘과 앞으로의 여정을 준비해 보세요. 지난 날짜의 계획은 보기만 가능해요.' : '계획을 변경할 수 없는 여행이에요.',
-          key: editable ? null : const ValueKey('plans-readonly'), style: const TextStyle(color: _muted, height: 1.5, fontSize: 12)),
+          key: editable ? null : const ValueKey('plans-readonly'), style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, height: 1.5, fontSize: 12)),
         const SizedBox(height: 6),
         if (editable) Padding(padding: const EdgeInsets.only(top: 14), child: Align(alignment: Alignment.centerLeft,
           child: FilledButton.icon(key: const ValueKey('add-plan'), onPressed: _busy ? null : () => _edit(), icon: const Icon(Icons.add), label: const Text('계획 추가')))),
-        if (plans.isEmpty) const Padding(padding: EdgeInsets.symmetric(vertical: 26), child: Column(children: [
-          Icon(Icons.event_note_outlined, color: _teal, size: 36), SizedBox(height: 10),
-          Text('아직 여행 계획이 없어요.', style: TextStyle(color: _muted)),
+        if (plans.isEmpty) Padding(padding: EdgeInsets.symmetric(vertical: 26), child: Column(children: [
+          Icon(Icons.event_note_outlined, color: Theme.of(context).colorScheme.primary, size: 36), SizedBox(height: 10),
+          Text('아직 여행 계획이 없어요.', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
         ])),
         for (var index = 0; index < plans.length; index++) ...[
           if (index == 0 || plans[index - 1].date != plans[index].date)
             Padding(padding: const EdgeInsets.only(top: 22, bottom: 12), child: Row(children: [
-              const Icon(Icons.calendar_today_outlined, size: 16, color: _teal), const SizedBox(width: 8),
-              Text(plans[index].date.replaceAll('-', '.'), style: const TextStyle(color: _teal, fontWeight: FontWeight.w800)),
-              const SizedBox(width: 12), const Expanded(child: Divider(color: Color(0xFFD5E4DE))),
+              Icon(Icons.calendar_today_outlined, size: 16, color: Theme.of(context).colorScheme.primary), const SizedBox(width: 8),
+              Text(plans[index].date.replaceAll('-', '.'), style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w800)),
+              const SizedBox(width: 12), Expanded(child: Divider(color: Theme.of(context).colorScheme.outlineVariant)),
             ])),
           _planCard(plans[index], canEditTravelPlan(plans[index], widget.item(), widget.now())),
         ],
@@ -139,15 +136,15 @@ class _TravelPlansSectionState extends State<TravelPlansSection> {
     padding: const EdgeInsets.only(bottom: 12),
     child: LayoutBuilder(builder: (_, constraints) {
       final time = Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-        decoration: BoxDecoration(color: const Color(0xFFE4EFEB), borderRadius: BorderRadius.circular(10)),
-        child: Text(formatPlanTime(plan.time), style: const TextStyle(color: _teal, fontWeight: FontWeight.w800, fontSize: 12)));
+        decoration: BoxDecoration(color: Theme.of(context).colorScheme.secondaryContainer, borderRadius: BorderRadius.circular(10)),
+        child: Text(formatPlanTime(plan.time), style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w800, fontSize: 12)));
       final content = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Material(
           type: MaterialType.transparency,
           child: CheckboxListTile(
             contentPadding: EdgeInsets.zero,
             dense: true,
-            title: Text(plan.completed ? '완료' : '완료 표시', style: const TextStyle(color: _teal, fontSize: 12)),
+            title: Text(plan.completed ? '완료' : '완료 표시', style: TextStyle(color: Theme.of(context).colorScheme.primary, fontSize: 12)),
             value: plan.completed,
             onChanged: !_busy && canEditTravelPlans(widget.item(), widget.now())
                 ? (value) => _toggle(plan, value ?? false)
@@ -155,18 +152,18 @@ class _TravelPlansSectionState extends State<TravelPlansSection> {
           ),
         ),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Icon(Icons.place_outlined, size: 19, color: _teal), const SizedBox(width: 6),
-          Expanded(child: Text(plan.place, style: const TextStyle(color: _ink, fontSize: 16, fontWeight: FontWeight.w700))),
+          Icon(Icons.place_outlined, size: 19, color: Theme.of(context).colorScheme.primary), const SizedBox(width: 6),
+          Expanded(child: Text(plan.place, style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 16, fontWeight: FontWeight.w700))),
         ]),
-        const SizedBox(height: 9), Text(plan.activity, style: const TextStyle(color: _muted, height: 1.5)),
-        if (!editable) const Padding(padding: EdgeInsets.only(top: 10), child: Text('지난 계획 · 보기 전용', style: TextStyle(color: _muted, fontSize: 11))),
+        const SizedBox(height: 9), Text(plan.activity, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, height: 1.5)),
+        if (!editable) Padding(padding: EdgeInsets.only(top: 10), child: Text('지난 계획 · 보기 전용', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11))),
         if (editable) Wrap(spacing: 4, children: [
-          IconButton(tooltip: '계획 편집', onPressed: _busy ? null : () => _edit(plan), icon: const Icon(Icons.edit_outlined, color: _teal)),
-          IconButton(tooltip: '계획 삭제', onPressed: _busy ? null : () => _delete(plan), icon: const Icon(Icons.delete_outline, color: _muted)),
+          IconButton(tooltip: '계획 편집', onPressed: _busy ? null : () => _edit(plan), icon: Icon(Icons.edit_outlined, color: Theme.of(context).colorScheme.primary)),
+          IconButton(tooltip: '계획 삭제', onPressed: _busy ? null : () => _delete(plan), icon: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.onSurfaceVariant)),
         ]),
       ]);
-      return Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: Colors.white,
-        borderRadius: BorderRadius.circular(17), border: Border.all(color: const Color(0xFFE1EAE4))),
+      return Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface,
+        borderRadius: BorderRadius.circular(17), border: Border.all(color: Theme.of(context).colorScheme.outlineVariant)),
         child: constraints.maxWidth >= 420
           ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [time, const SizedBox(width: 18), Expanded(child: content)])
           : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [time, const SizedBox(height: 14), content]));
@@ -239,7 +236,7 @@ class _TravelPlanEditorState extends State<TravelPlanEditor> {
   Widget build(BuildContext context) => AlertDialog(
     title: Text(widget.original == null ? '새로운 여행 계획' : '여행 계획 편집'),
     content: SizedBox(width: 460, child: SingleChildScrollView(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-      const Text('하루의 순간을 차근차근 채워 보세요.', style: TextStyle(color: _muted)), const SizedBox(height: 20),
+      Text('하루의 순간을 차근차근 채워 보세요.', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)), const SizedBox(height: 20),
       LayoutBuilder(builder: (_, constraints) {
         final date = _picker('plan-date', Icons.calendar_today_outlined, '날짜', _iso, _pickDate);
         final time = _picker('plan-time', Icons.schedule_outlined, '시간', formatPlanTime(_timeValue), _pickTime);
@@ -263,8 +260,8 @@ class _TravelPlanEditorState extends State<TravelPlanEditor> {
     key: ValueKey(key), onPressed: _editable ? onTap : null,
     style: OutlinedButton.styleFrom(padding: const EdgeInsets.all(14), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
     child: Row(children: [Icon(icon, size: 20), const SizedBox(width: 10), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(label, style: const TextStyle(fontSize: 11, color: _muted)), const SizedBox(height: 5),
-      Text(value, style: const TextStyle(color: _ink, fontWeight: FontWeight.w700)),
+      Text(label, style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant)), const SizedBox(height: 5),
+      Text(value, style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w700)),
     ]))]),
   );
 }

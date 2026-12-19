@@ -245,9 +245,9 @@ class _TripEditorState extends State<TripEditor> {
                         ? '국가를 인식하지 못했어요. 세계 여행지 검색에서 선택해 주세요.'
                         : '자동 인식 국가: ${_place!.countryName}',
                     key: const ValueKey('destination-country'),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
-                      color: Color(0xFF687775),
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ),
@@ -318,9 +318,9 @@ class _TripEditorState extends State<TripEditor> {
                 if (!_reviewAllowed)
                   Text(
                     reviewRestriction(_draft, DateTime.now()),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
-                      color: Color(0xFF687775),
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                 if (!_reviewAllowed && _review.text.isNotEmpty)

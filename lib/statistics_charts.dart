@@ -13,7 +13,6 @@ const _colors = [
   Color(0xFF75A65E),
   Color(0xFF85908E),
 ];
-const _ink = Color(0xFF183B3A);
 
 class StatisticsCharts extends StatelessWidget {
   const StatisticsCharts({
@@ -26,24 +25,24 @@ class StatisticsCharts extends StatelessWidget {
   final TripHistory history;
   final int? year;
 
-  Widget _panel(String title, Widget body) => Container(
+  Widget _panel(BuildContext context, String title, Widget body) => Container(
     width: double.infinity,
     margin: const EdgeInsets.only(top: 14),
     padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: Theme.of(context).colorScheme.surfaceContainer,
       borderRadius: BorderRadius.circular(18),
-      border: Border.all(color: const Color(0xFFE1EAE5)),
+      border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           title,
-          style: const TextStyle(
+          style: TextStyle(
             fontWeight: FontWeight.w800,
             fontSize: 16,
-            color: _ink,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
         const SizedBox(height: 12),
@@ -56,18 +55,21 @@ class StatisticsCharts extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     children: [
       _panel(
+        context,
         '연도별 여행 횟수',
         history.annual.isEmpty
             ? const Text('아직 시작한 여행이 없어요.')
             : _AnnualChart(annual: history.annual, year: year),
       ),
       _panel(
+        context,
         '대륙별 방문 도시 분포',
         stats.cityCount == 0
             ? const Text('도시 정보가 있는 여행이 없어요.')
             : _Regions(stats: stats, key: ValueKey(year)),
       ),
       _panel(
+        context,
         '가장 많이 방문한 국가',
         stats.ranking.isEmpty
             ? const Text('국가 정보가 있는 여행이 없어요.')
@@ -97,7 +99,9 @@ class StatisticsCharts extends StatelessWidget {
                             minHeight: 7,
                             borderRadius: BorderRadius.circular(10),
                             color: _colors.first,
-                            backgroundColor: const Color(0xFFE6EFEB),
+                            backgroundColor: Theme.of(
+                              context,
+                            ).colorScheme.secondaryContainer,
                           ),
                         ],
                       ),
@@ -139,9 +143,12 @@ class _AnnualChartState extends State<_AnnualChart> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           '전체 기간 · 출발 연도 기준 (회)',
-          style: TextStyle(color: Color(0xFF596F6B), fontSize: 12),
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+            fontSize: 12,
+          ),
         ),
         const SizedBox(height: 14),
         LayoutBuilder(
@@ -191,7 +198,8 @@ class _AnnualChartState extends State<_AnnualChart> {
                     handleBuiltInTouches: false,
                     touchCallback: (event, response) {
                       final index = response?.spot?.touchedBarGroupIndex;
-                      final hit = index != null && index >= 0 && index < years.length
+                      final hit =
+                          index != null && index >= 0 && index < years.length
                           ? years[index]
                           : null;
                       if (event is FlPointerHoverEvent ||
@@ -231,7 +239,10 @@ class _AnnualChartState extends State<_AnnualChart> {
               ? '막대에 마우스를 올리거나 누르면 여행 횟수를 볼 수 있어요.'
               : '$focus년 · ${annual[focus]}회',
           key: const ValueKey('annual-selection'),
-          style: const TextStyle(fontSize: 12, color: _ink),
+          style: TextStyle(
+            fontSize: 12,
+            color: Theme.of(context).colorScheme.onSurface,
+          ),
         ),
       ],
     );
@@ -274,10 +285,13 @@ class _RegionsState extends State<_Regions> {
                           select(null);
                         } else if (event is FlPointerHoverEvent ||
                             event is FlTapUpEvent) {
-                          final i = response?.touchedSection?.touchedSectionIndex;
-                          select(i != null && i >= 0 && i < visible.length
-                              ? visible[i]
-                              : null);
+                          final i =
+                              response?.touchedSection?.touchedSectionIndex;
+                          select(
+                            i != null && i >= 0 && i < visible.length
+                                ? visible[i]
+                                : null,
+                          );
                         }
                       },
                     ),
@@ -288,8 +302,7 @@ class _RegionsState extends State<_Regions> {
                       for (final (i, name) in continents.indexed)
                         if (stats.distribution[name]! > 0)
                           PieChartSectionData(
-                            value: stats.distribution[name]!
-                                .toDouble(),
+                            value: stats.distribution[name]!.toDouble(),
                             color: _colors[i],
                             radius: selected == name ? 30 : 26,
                             showTitle: false,
@@ -304,10 +317,10 @@ class _RegionsState extends State<_Regions> {
                     fit: BoxFit.scaleDown,
                     child: Text(
                       '${stats.cityCount}개 도시',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
-                        color: _ink,
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
                   ),
@@ -322,7 +335,7 @@ class _RegionsState extends State<_Regions> {
             margin: const EdgeInsets.only(top: 8),
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: const Color(0xFFEAF4F1),
+              color: Theme.of(context).colorScheme.secondaryContainer,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Column(
@@ -330,7 +343,10 @@ class _RegionsState extends State<_Regions> {
               children: [
                 Text(
                   '$region · ${stats.distribution[region]}개 도시',
-                  style: const TextStyle(fontWeight: FontWeight.bold, color: _ink),
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: Theme.of(context).colorScheme.onSurface,
+                  ),
                 ),
                 for (final label in stats.cityLabels[region]!) Text(label),
               ],

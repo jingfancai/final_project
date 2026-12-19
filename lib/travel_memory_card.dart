@@ -196,9 +196,9 @@ class TravelMemoryCard extends StatelessWidget {
           )) else _hero(),
         ] else _hero(),
         const SizedBox(height: 12),
-        Text(item.title, style: Theme.of(context).textTheme.titleLarge),
+        Text(item.title, style: Theme.of(context).textTheme.titleLarge?.copyWith(color: const Color(0xFF183B3A))),
         const SizedBox(height: 6),
-        Text(item.subtitle),
+        Text(item.subtitle, style: const TextStyle(color: Color(0xFF42665E))),
         const SizedBox(height: 10),
         Wrap(
           spacing: 6,
@@ -217,6 +217,7 @@ class TravelMemoryCard extends StatelessWidget {
         Text(
           item.review.isEmpty ? '아직 작성한 후기가 없어요.' : item.review,
           key: const ValueKey('memory-review'),
+          style: const TextStyle(color: Color(0xFF183B3A)),
         ),
       ],
     ),

@@ -26,7 +26,7 @@ void main() {
     }
   });
   test(
-    'production uses Provider without extra storage frameworks or profile route',
+    'production uses Provider with local appearance preferences or profile route',
     () {
       expect(File('lib/screens/d_profile_screen.dart').existsSync(), isFalse);
       final source = Directory('lib')
@@ -38,7 +38,7 @@ void main() {
       expect(RegExp(r'\b(ProfileScreen)\b').hasMatch(source), isFalse);
       expect(
         RegExp(
-          r'package:(flutter_riverpod|flutter_bloc|shared_preferences|sqflite|hive|firebase_auth)/',
+          r'package:(flutter_riverpod|flutter_bloc|sqflite|hive|firebase_auth)/',
         ).hasMatch(source),
         isFalse,
       );
