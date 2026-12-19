@@ -368,11 +368,13 @@ void main() {
           home: Scaffold(
             body: SingleChildScrollView(
               key: const PageStorageKey('footprints'),
-              child: Builder(builder: (context) {
-                // Simulate a saved scroll offset before the city tile mounts.
-                PageStorage.of(context).writeState(context, 292.0);
-                return VisitedPlacesMap(items: trips);
-              }),
+              child: Builder(
+                builder: (context) {
+                  // Simulate a saved scroll offset before the city tile mounts.
+                  PageStorage.of(context).writeState(context, 292.0);
+                  return VisitedPlacesMap(items: trips);
+                },
+              ),
             ),
           ),
         ),

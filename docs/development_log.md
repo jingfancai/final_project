@@ -154,3 +154,10 @@ Mac에서 의존성 설치와 정적 분석에 성공했다. 전체 테스트 �
 
 ## Phase 5 최종 확인
 Mac에서 Flutter 테스트 161건을 통과했고 사용자가 iPhone 실기기 동작을 확인했다. 마지막으로 공유된 정적 분석 결과에는 정보 수준의 권고 5건이 있었다.
+
+## Phase 6 안정성 점검
+
+서버 입력 검증과 쓰기 실패 응답을 수정하고 API_BASE 끝의 슬래시를 정리했다. 날짜가 바뀌면 홈 타이머가 공유 통계를 갱신하도록 했다. 사용하지 않는 cupertino_icons 직접 의존성을 제거했다. 서버 13건 통과. Flutter SDK 부재로 pub get, dart format, flutter analyze, flutter test, Web 및 iOS 빌드는 명령 실행 단계에서 중단됐다. [테스트 보고서](test_report.md)에 재현 조건을 기록했다.
+
+Phase 6 Mac 후속 검사에서 Flutter 165건과 연동 1건, Web 및 iOS 무서명 빌드가 통과했다. 포맷 9건과 불필요한 import 1건을 정리했다. 수정 후 SDK 확인은 남아 있다.
+Mac 재검사에서 68개 파일의 포맷 변경 0건, Flutter 테스트 165건 통과를 확인했다. 추가로 보고된 조건문 세 곳에 중괄호를 적용했다.

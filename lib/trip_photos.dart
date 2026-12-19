@@ -180,7 +180,7 @@ class _TripPhotoGalleryState extends State<TripPhotoGallery> {
         photos.addAll(prepared);
       }
       if (photos.length > maxTripPhotos) {
-        throw const PhotoSelectionException('여행당 사진은 최대 ${maxTripPhotos}장이에요.');
+        throw const PhotoSelectionException('여행당 사진은 최대 $maxTripPhotos장이에요.');
       }
       // STATE: 선택한 이미지 바이트 → 여행 서버, B/C에 전달.
       await widget.onChanged(photos);
@@ -375,7 +375,7 @@ class _TripPhotoGalleryState extends State<TripPhotoGallery> {
                 icon: const Icon(Icons.delete_outline),
               ),
               Text(
-                '${photos.length} / ${maxTripPhotos}장',
+                '${photos.length} / $maxTripPhotos장',
                 style: TextStyle(
                   fontSize: 12,
                   color: Theme.of(context).colorScheme.onSurfaceVariant,

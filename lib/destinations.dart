@@ -29,12 +29,17 @@ class DestinationInfo {
   final double? latitude;
   final double? longitude;
   String get cityName => aliases[1];
-  bool get hasCoordinates => latitude != null && longitude != null && latitude!.abs()<=90 && longitude!.abs()<=180;
+  bool get hasCoordinates =>
+      latitude != null &&
+      longitude != null &&
+      latitude!.abs() <= 90 &&
+      longitude!.abs() <= 180;
   // Regions/islands have no city ID and do not inflate visited city counts.
   final String? cityId;
   final int? geoId;
   final String region;
-  String? get cityKey => cityId == null ? null : '${countryCode.toUpperCase()}/$cityId';
+  String? get cityKey =>
+      cityId == null ? null : '${countryCode.toUpperCase()}/$cityId';
 }
 
 /// Validates the bundled JSON once; lookups remain synchronous and exact.
@@ -101,11 +106,16 @@ class DestinationCatalog {
           List.unmodifiable(aliases),
           latitude: (latitude as num?)?.toDouble(),
           longitude: (longitude as num?)?.toDouble(),
-          themes: List.unmodifiable([for (final value in _list(row['themes'] ?? [])) _text(value)]),
-          keywords: List.unmodifiable([for (final value in _list(row['keywords'] ?? [])) _text(value)]),
+          themes: List.unmodifiable([
+            for (final value in _list(row['themes'] ?? [])) _text(value),
+          ]),
+          keywords: List.unmodifiable([
+            for (final value in _list(row['keywords'] ?? [])) _text(value),
+          ]),
           countryNames: List.unmodifiable([
             if (row['countryNames'] != null)
-              for (final language in ['en', 'ko', 'zh']) _text(row['countryNames'][language]),
+              for (final language in ['en', 'ko', 'zh'])
+                _text(row['countryNames'][language]),
           ]),
           cityId: section == 'cities' ? id : null,
           photoUrl: row.containsKey('photoUrl')
@@ -167,7 +177,6 @@ Future<void> loadDestinations() async {
 
 String get defaultTripPhoto => _loaded.defaultPhotoUrl;
 DestinationInfo? resolveDestination(String value) => _loaded.resolve(value);
-
 
 // 도시 공통 태그 대신 추천 목록에 보여 줄 대표 테마를 정한다.
 String recommendationTheme(DestinationInfo place) {

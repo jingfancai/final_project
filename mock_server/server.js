@@ -3,6 +3,21 @@ const path = require('node:path');
 const jsonServer = require('json-server');
 const parser = require('body-parser');
 
+function validDates({startDate = '', endDate = ''}) {
+  // Older records may have dates only in their subtitle.
+  if (startDate === '' && endDate === '') return true;
+  return [startDate, endDate].every(value => {
+    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    const date = new Date(value);
+    return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+  }) && startDate <= endDate;
+}
+
+function validPhoto(value) {
+  return typeof value === 'string' && value.length > 0 &&
+    value.length % 4 === 0 && /^[A-Za-z0-9+/]+={0,2}$/.test(value);
+}
+
 function createServer(file = path.join(__dirname, '.data', 'trips.json')) {
   if (!fs.existsSync(file)) {
     fs.mkdirSync(path.dirname(file), {recursive: true});
@@ -21,9 +36,12 @@ function createServer(file = path.join(__dirname, '.data', 'trips.json')) {
     try {
       fs.writeFileSync(tmp, JSON.stringify(router.db.getState()), {mode:0o600});
       fs.renameSync(tmp, file);
-    } catch (error) {
+    } catch {
       router.db.read();
-      throw error;
+      // json-server 0.17 sends err.stack to the client, including local paths.
+      const failure = new Error('여행을 저장하지 못했어요.');
+      failure.stack = failure.message;
+      throw failure;
     }
   };
   const pending = new Set();
@@ -39,6 +57,11 @@ function createServer(file = path.join(__dirname, '.data', 'trips.json')) {
   app.use(jsonServer.defaults({logger:false}));
   app.use(jsonServer.rewriter({'/api/*':'/$1'}));
   app.use(parser.json({limit:'48mb'}));
+  app.use((err, req, res, next) => {
+    if (err.type === 'entity.parse.failed') return res.sendStatus(400);
+    if (err.type === 'entity.too.large') return res.sendStatus(413);
+    next(err);
+  });
   app.get('/notes', (req,res) => {
     const notes = trips().flatMap(row => row.notes || []);
     res.json(req.query.itemId == null ? notes : notes.filter(n => n.itemId === Number(req.query.itemId)));
@@ -58,13 +81,16 @@ function createServer(file = path.join(__dirname, '.data', 'trips.json')) {
     const revision = req.query.revision;
     if (old && revision != null && Number(revision) !== old.revision) return res.sendStatus(409);
     if (req.method !== 'DELETE') {
+      if (Array.isArray(body) || ('id' in body && body.id !== id)) return res.sendStatus(400);
       const row = req.method === 'PATCH' ? {...old,...body} : body;
       if (typeof row.title !== 'string' || !row.title.trim() ||
           typeof row.subtitle !== 'string' || typeof row.image !== 'string' ||
           (id != null && (!Number.isSafeInteger(id) || id <= 0)) ||
           ['photos','plans','notes'].some(key => row[key] != null && !Array.isArray(row[key])) ||
           (row.photos || []).length > 10 ||
-          (row.startDate && row.endDate && row.startDate > row.endDate)) return res.sendStatus(400);
+          (row.photos || []).some(photo => !validPhoto(photo)) ||
+          ['favorite','deleted'].some(key => key in row && typeof row[key] !== 'boolean') ||
+          !validDates(row)) return res.sendStatus(400);
       body.revision = old ? old.revision + 1 : 0;
     }
     pending.add(id);

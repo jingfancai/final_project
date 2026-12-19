@@ -119,7 +119,8 @@ class Item {
     photos: photos == null
         ? this.photos
         : List.unmodifiable(photos.take(maxTripPhotos)),
-    selectedPlace: selectedPlace ??
+    selectedPlace:
+        selectedPlace ??
         (destination == null || destination == this.destination
             ? this.selectedPlace
             : null),
@@ -187,7 +188,14 @@ class Item {
 }
 
 class Note {
-  const Note({required this.id, required this.itemId, required this.text, required this.date, this.time = '', this.photo});
+  const Note({
+    required this.id,
+    required this.itemId,
+    required this.text,
+    required this.date,
+    this.time = '',
+    this.photo,
+  });
   final int id;
   final int itemId;
   final String text;
@@ -195,15 +203,35 @@ class Note {
   final String time;
   // A note owns one image independently of the trip gallery.
   final Uint8List? photo;
-  Note copyWith({String? text, Uint8List? photo, bool clearPhoto = false}) => Note(
-    id: id, itemId: itemId, text: text ?? this.text, date: date, time: time,
-    photo: clearPhoto ? null : photo ?? this.photo,
-  );
+  Note copyWith({String? text, Uint8List? photo, bool clearPhoto = false}) =>
+      Note(
+        id: id,
+        itemId: itemId,
+        text: text ?? this.text,
+        date: date,
+        time: time,
+        photo: clearPhoto ? null : photo ?? this.photo,
+      );
   static Note? fromJson(Object? json) => switch (json) {
-    {'id': int id, 'itemId': int itemId, 'text': String text, 'date': String date} => Note(
-      id: id, itemId: itemId, text: text, date: date,
-      time: json['time'] is String && RegExp(r'^(?:[01]\d|2[0-3]):[0-5]\d$').hasMatch(json['time'] as String) ? json['time'] as String : '',
-    ),
+    {
+      'id': int id,
+      'itemId': int itemId,
+      'text': String text,
+      'date': String date,
+    } =>
+      Note(
+        id: id,
+        itemId: itemId,
+        text: text,
+        date: date,
+        time:
+            json['time'] is String &&
+                RegExp(
+                  r'^(?:[01]\d|2[0-3]):[0-5]\d$',
+                ).hasMatch(json['time'] as String)
+            ? json['time'] as String
+            : '',
+      ),
     _ => null,
   };
 }

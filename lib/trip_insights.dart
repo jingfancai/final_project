@@ -74,8 +74,9 @@ List<Item> selectTrips(
 }) {
   final terms = query.trim().toLowerCase().split(RegExp(r'\s+'));
   final selected = items.where((item) {
-    final text = '${item.title} ${item.displayTitle} ${item.subtitle} ${item.tags.join(' ')}'
-        .toLowerCase();
+    final text =
+        '${item.title} ${item.displayTitle} ${item.subtitle} ${item.tags.join(' ')}'
+            .toLowerCase();
     return !item.deleted &&
         (!favoritesOnly || favorites.contains(item.id)) &&
         terms.every(text.contains);
@@ -83,7 +84,9 @@ List<Item> selectTrips(
   selected.sort((a, b) {
     int order;
     if (sort == TripSort.title) {
-      order = a.displayTitle.toLowerCase().compareTo(b.displayTitle.toLowerCase());
+      order = a.displayTitle.toLowerCase().compareTo(
+        b.displayTitle.toLowerCase(),
+      );
     } else {
       final aDate = TripDates.fromItem(a)?.start;
       final bDate = TripDates.fromItem(b)?.start;
