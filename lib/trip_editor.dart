@@ -254,7 +254,7 @@ class _TripEditorState extends State<TripEditor> {
                 if (_place case final place? when place.hasCoordinates)
                   PlaceInfo(
                     place: place,
-                    status: widget.item == null ? TripStatus.upcoming : tripStatus(_draft, DateTime.now()),
+                    status: tripStatus(_draft, DateTime.now()),
                   ),
                 for(final stop in _stops)
                   InputChip(label:Text('${stop.cityName} · ${stop.countryName}',overflow:TextOverflow.ellipsis),

@@ -65,69 +65,7 @@ class StatisticsCharts extends StatelessWidget {
         '대륙별 방문 도시 분포',
         stats.cityCount == 0
             ? const Text('도시 정보가 있는 여행이 없어요.')
-            : Column(
-                children: [
-                  Center(
-                    child: SizedBox.square(
-                      dimension: 172,
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          PieChart(
-                            PieChartData(
-                              centerSpaceRadius: 55,
-                              sectionsSpace: 2,
-                              startDegreeOffset: -90,
-                              sections: [
-                                for (final (i, name) in continents.indexed)
-                                  if (stats.distribution[name]! > 0)
-                                    PieChartSectionData(
-                                      value: stats.distribution[name]!
-                                          .toDouble(),
-                                      color: _colors[i],
-                                      radius: 26,
-                                      showTitle: false,
-                                    ),
-                              ],
-                            ),
-                            duration: Duration.zero,
-                          ),
-                          SizedBox(
-                            width: 90,
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(
-                                '${stats.cityCount}개 도시',
-                                style: const TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w800,
-                                  color: _ink,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  for (final (i, name) in continents.indexed)
-                    if (name != '미분류' || stats.distribution[name]! > 0)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 4),
-                        child: Row(
-                          children: [
-                            Icon(Icons.circle, size: 11, color: _colors[i]),
-                            const SizedBox(width: 8),
-                            Expanded(child: Text(name)),
-                            Text(
-                              '${stats.distribution[name]}개 · ${stats.percent(name).toStringAsFixed(1)}%',
-                            ),
-                          ],
-                        ),
-                      ),
-                ],
-              ),
+            : _Regions(stats: stats, key: ValueKey(year)),
       ),
       _panel(
         '가장 많이 방문한 국가',
@@ -180,11 +118,13 @@ class _AnnualChart extends StatefulWidget {
 }
 
 class _AnnualChartState extends State<_AnnualChart> {
+  int? hovered;
   int? selected;
   @override
   void didUpdateWidget(_AnnualChart oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.year != widget.year || oldWidget.annual != widget.annual) {
+      hovered = null;
       selected = null;
     }
   }
@@ -194,7 +134,7 @@ class _AnnualChartState extends State<_AnnualChart> {
     final annual = widget.annual;
     final years = annual.keys.toList();
     final step = (annual.values.reduce(math.max) / 4).ceilToDouble();
-    final focus = selected ?? widget.year;
+    final focus = hovered ?? selected ?? widget.year;
     const hidden = AxisTitles(sideTitles: SideTitles(showTitles: false));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -251,10 +191,15 @@ class _AnnualChartState extends State<_AnnualChart> {
                     handleBuiltInTouches: false,
                     touchCallback: (event, response) {
                       final index = response?.spot?.touchedBarGroupIndex;
-                      if (event is FlTapUpEvent &&
-                          index != null &&
-                          index < years.length) {
-                        setState(() => selected = years[index]);
+                      final hit = index != null && index >= 0 && index < years.length
+                          ? years[index]
+                          : null;
+                      if (event is FlPointerHoverEvent ||
+                          event is FlPointerExitEvent) {
+                        final next = event is FlPointerExitEvent ? null : hit;
+                        if (hovered != next) setState(() => hovered = next);
+                      } else if (event is FlTapUpEvent && hit != null) {
+                        setState(() => selected = hit);
                       }
                     },
                   ),
@@ -283,11 +228,130 @@ class _AnnualChartState extends State<_AnnualChart> {
         const SizedBox(height: 8),
         Text(
           focus == null
-              ? '막대를 누르면 여행 횟수를 볼 수 있어요.'
+              ? '막대에 마우스를 올리거나 누르면 여행 횟수를 볼 수 있어요.'
               : '$focus년 · ${annual[focus]}회',
           key: const ValueKey('annual-selection'),
           style: const TextStyle(fontSize: 12, color: _ink),
         ),
+      ],
+    );
+  }
+}
+
+class _Regions extends StatefulWidget {
+  const _Regions({super.key, required this.stats});
+  final TripStatistics stats;
+
+  @override
+  State<_Regions> createState() => _RegionsState();
+}
+
+class _RegionsState extends State<_Regions> {
+  String? active;
+
+  void select(String? region) {
+    if (active != region) setState(() => active = region);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final stats = widget.stats;
+    final visible = continents.where(stats.cityLabels.containsKey).toList();
+    final selected = visible.contains(active) ? active : null;
+    return Column(
+      children: [
+        Center(
+          child: SizedBox.square(
+            dimension: 172,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                PieChart(
+                  PieChartData(
+                    pieTouchData: PieTouchData(
+                      touchCallback: (event, response) {
+                        if (event is FlPointerExitEvent) {
+                          select(null);
+                        } else if (event is FlPointerHoverEvent ||
+                            event is FlTapUpEvent) {
+                          final i = response?.touchedSection?.touchedSectionIndex;
+                          select(i != null && i >= 0 && i < visible.length
+                              ? visible[i]
+                              : null);
+                        }
+                      },
+                    ),
+                    centerSpaceRadius: 55,
+                    sectionsSpace: 2,
+                    startDegreeOffset: -90,
+                    sections: [
+                      for (final (i, name) in continents.indexed)
+                        if (stats.distribution[name]! > 0)
+                          PieChartSectionData(
+                            value: stats.distribution[name]!
+                                .toDouble(),
+                            color: _colors[i],
+                            radius: selected == name ? 30 : 26,
+                            showTitle: false,
+                          ),
+                    ],
+                  ),
+                  duration: Duration.zero,
+                ),
+                SizedBox(
+                  width: 90,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      '${stats.cityCount}개 도시',
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        color: _ink,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (selected case final String region)
+          Container(
+            width: double.infinity,
+            margin: const EdgeInsets.only(top: 8),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: const Color(0xFFEAF4F1),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '$region · ${stats.distribution[region]}개 도시',
+                  style: const TextStyle(fontWeight: FontWeight.bold, color: _ink),
+                ),
+                for (final label in stats.cityLabels[region]!) Text(label),
+              ],
+            ),
+          ),
+        const SizedBox(height: 12),
+        for (final (i, name) in continents.indexed)
+          if (name != '미분류' || stats.distribution[name]! > 0)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                children: [
+                  Icon(Icons.circle, size: 11, color: _colors[i]),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text(name)),
+                  Text(
+                    '${stats.distribution[name]}개 · ${stats.percent(name).toStringAsFixed(1)}%',
+                  ),
+                ],
+              ),
+            ),
       ],
     );
   }

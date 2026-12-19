@@ -272,7 +272,7 @@ class _InfoTab extends StatelessWidget {
             key: const ValueKey('trip-location-info'),
             tilePadding: EdgeInsets.zero,
             leading: const Icon(Icons.map_outlined),
-            title: const Text('지도 · 현지 날씨'),
+            title: Text(status == TripStatus.past ? '지도' : '지도 · 현지 날씨'),
             children: [PlaceInfo(place: place, status: status)],
           ),
         if (plans != null) ...[

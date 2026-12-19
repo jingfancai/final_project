@@ -35,7 +35,7 @@ class PlaceInfo extends StatelessWidget {
           style: Theme.of(context).textTheme.titleMedium,
         ),
         VisitedPlacesMap.preview(key: ValueKey(point), place: place),
-        if (service != null)
+        if (status != TripStatus.past && service != null)
           WeatherCard(
             point: point,
             service: service,

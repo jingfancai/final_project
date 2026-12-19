@@ -5,6 +5,35 @@ import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'trip_insights.dart';
 
+// Keep OSM's projection but draw tiles and markers in one world only.
+class _SingleWorld extends Crs {
+  const _SingleWorld() : super(code: 'EPSG:3857', infinite: false);
+
+  static const _osm = Epsg3857();
+
+  @override
+  Projection get projection => _osm.projection;
+
+  @override
+  (double, double) transform(double x, double y, double scale) =>
+      _osm.transform(x, y, scale);
+
+  @override
+  (double, double) untransform(double x, double y, double scale) =>
+      _osm.untransform(x, y, scale);
+
+  @override
+  (double, double) latLngToXY(LatLng point, double scale) =>
+      _osm.latLngToXY(point, scale);
+
+  @override
+  LatLng offsetToLatLng(Offset point, double zoom) =>
+      _osm.offsetToLatLng(point, zoom);
+
+  @override
+  Rect? getProjectedBounds(double zoom) => _osm.getProjectedBounds(zoom);
+}
+
 typedef TileFactory = TileProvider Function();
 
 TileProvider osmTiles() =>
@@ -98,6 +127,14 @@ class _InteractiveTripMapState extends State<InteractiveTripMap> {
             child: FlutterMap(
               mapController: _controller,
               options: MapOptions(
+                crs: const _SingleWorld(),
+                backgroundColor: const Color(0xFFAAD3DF),
+                cameraConstraint: CameraConstraint.containCenter(
+                  bounds: LatLngBounds(
+                    const LatLng(-85.0511, -180),
+                    const LatLng(85.0511, 180),
+                  ),
+                ),
                 initialCenter: points.first,
                 initialZoom: 11,
                 initialCameraFit: points.length > 1 ? fit : null,
