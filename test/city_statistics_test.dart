@@ -103,7 +103,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      for (final entry in {'방문 도시 수': '2', '방문 국가': '1'}.entries) {
+      for (final entry in {'방문 도시 수': '2', '방문 국가 수': '1'}.entries) {
         final card = find
             .ancestor(
               of: find.text(entry.key),

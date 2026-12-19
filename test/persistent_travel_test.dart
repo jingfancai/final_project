@@ -137,7 +137,9 @@ void main() {
     await tap(t, find.text('여행 추가'));
     expect(find.byKey(const ValueKey('delete--1')), findsOneWidget);
     expect(find.byKey(const ValueKey('delete--2')), findsOneWidget);
-    expect(find.text('총 여행 4'), findsOneWidget);
+    expect(find.text('전체 기록 4'), findsOneWidget);
+    expect(find.text('총 여행 2'), findsOneWidget);
+    expect(find.text('예정 2'), findsOneWidget);
     await tap(t, find.byKey(const ValueKey('refresh-trips')));
     await fill(t, 'trip-search', '');
     expect(find.text('New trip'), findsNothing);

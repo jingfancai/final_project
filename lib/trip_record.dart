@@ -18,22 +18,26 @@ class TripRecord {
   final List<Note> notes;
   final int revision;
 
+  static Map<String, Object?> _placeJson(DestinationInfo place) => {
+    'countryCode': place.countryCode,
+    'countryName': place.countryName,
+    'aliases': place.aliases,
+    'cityId': place.cityId,
+    'geoId': place.geoId,
+    'region': place.region,
+    'latitude': place.latitude,
+    'longitude': place.longitude,
+    'photoUrl': place.photoUrl,
+  };
+
   Map<String, Object?> encode() {
     final place = item.destinationInfo;
     return {
       ...item.toJson(),
-      if (place != null)
-        'place': {
-          'countryCode': place.countryCode,
-          'countryName': place.countryName,
-          'aliases': place.aliases,
-          'cityId': place.cityId,
-          'geoId': place.geoId,
-          'region': place.region,
-          'latitude': place.latitude,
-          'longitude': place.longitude,
-          'photoUrl': place.photoUrl,
-        },
+      if (place == null && item.countryCode.isNotEmpty)
+        'countryCode': item.countryCode,
+      if (place != null) 'place': _placeJson(place),
+      if (item.stops.isNotEmpty) 'stops': item.stops.map(_placeJson).toList(),
       'photos': item.photos.map(base64Encode).toList(),
       'plans': [
         for (final p in plans)
@@ -84,31 +88,31 @@ class TripRecord {
             TripDates.fromItem(item) == null)) {
       throw invalid;
     }
-    final p = raw['place'];
-    DestinationInfo? place;
-    if (p != null) {
+    DestinationInfo readPlace(dynamic p) {
       final aliases = List<String>.from(p['aliases'] as List);
       final lat = (p['latitude'] as num?)?.toDouble();
       final lon = (p['longitude'] as num?)?.toDouble();
       if (aliases.length < 2 ||
           aliases[1].trim().isEmpty ||
-          (lat == null) != (lon == null) ||
           (lat != null && (!lat.isFinite || lat.abs() > 90)) ||
           (lon != null && (!lon.isFinite || lon.abs() > 180))) {
         throw invalid;
       }
-      place = DestinationInfo(
+      return DestinationInfo(
         p['countryCode'] as String,
         p['countryName'] as String,
         aliases,
-        photoUrl: p['photoUrl'] as String,
+        photoUrl: p['photoUrl'] as String? ?? defaultTripPhoto,
         cityId: p['cityId'] as String?,
         geoId: p['geoId'] as int?,
-        region: p['region'] as String,
-        latitude: lat,
-        longitude: lon,
+        region: p['region'] as String? ?? '',
+        latitude: lon == null ? null : lat,
+        longitude: lat == null ? null : lon,
       );
     }
+
+    final place = raw['place'] == null ? null : readPlace(raw['place']);
+    final stops = (raw['stops'] as List? ?? []).map(readPlace).toList();
     Uint8List photo(Object? data) {
       final bytes = base64Decode(data as String);
       if (bytes.isEmpty) throw invalid;
@@ -148,7 +152,11 @@ class TripRecord {
       throw invalid;
     }
     return TripRecord(
-      item.copyWith(selectedPlace: place, photos: photos),
+      item.copyWith(
+        selectedPlace: place,
+        stops: List.unmodifiable(stops),
+        photos: photos,
+      ),
       notes: List.unmodifiable(notes),
       plans: List.unmodifiable(plans),
       revision: raw['revision'] as int? ?? 0,

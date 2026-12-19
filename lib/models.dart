@@ -20,6 +20,7 @@ class Item {
     this.review = '',
     this.photos = const [],
     this.selectedPlace,
+    this.stops = const [],
     this.destination = '',
     this.countryCode = '',
     this.startDate = '',
@@ -32,6 +33,8 @@ class Item {
   final String title;
   final String _subtitle;
   final DestinationInfo? selectedPlace;
+  final List<DestinationInfo> stops;
+  Iterable<DestinationInfo> get places => [?destinationInfo, ...stops];
   final String destination;
   final String countryCode;
   final String startDate;
@@ -62,6 +65,7 @@ class Item {
     List<Uint8List>? photos,
     String? title,
     DestinationInfo? selectedPlace,
+    List<DestinationInfo>? stops,
     String? destination,
     String? countryCode,
     String? image,
@@ -71,6 +75,7 @@ class Item {
     bool? deleted,
   }) => Item(
     id: id ?? this.id,
+    stops: stops ?? this.stops,
     title: title ?? this.title,
     subtitle: _subtitle,
     image: image ?? this.image,

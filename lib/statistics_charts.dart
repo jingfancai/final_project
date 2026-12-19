@@ -1,0 +1,294 @@
+import 'dart:math' as math;
+import 'package:flutter/material.dart';
+import 'package:fl_chart/fl_chart.dart';
+import 'trip_statistics.dart';
+import 'continents.dart';
+
+const _colors = [
+  Color(0xFF257B73),
+  Color(0xFFDD865F),
+  Color(0xFF517DA6),
+  Color(0xFFB69235),
+  Color(0xFF99698B),
+  Color(0xFF75A65E),
+  Color(0xFF85908E),
+];
+const _ink = Color(0xFF183B3A);
+
+class StatisticsCharts extends StatelessWidget {
+  const StatisticsCharts({
+    super.key,
+    required this.stats,
+    required this.history,
+    required this.year,
+  });
+  final TripStatistics stats;
+  final TripHistory history;
+  final int? year;
+
+  Widget _panel(String title, Widget body) => Container(
+    width: double.infinity,
+    margin: const EdgeInsets.only(top: 14),
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(18),
+      border: Border.all(color: const Color(0xFFE1EAE5)),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: const TextStyle(
+            fontWeight: FontWeight.w800,
+            fontSize: 16,
+            color: _ink,
+          ),
+        ),
+        const SizedBox(height: 12),
+        body,
+      ],
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      _panel(
+        '연도별 여행 횟수',
+        history.annual.isEmpty
+            ? const Text('아직 시작한 여행이 없어요.')
+            : _AnnualChart(annual: history.annual, year: year),
+      ),
+      _panel(
+        '대륙별 방문 도시 분포',
+        stats.cityCount == 0
+            ? const Text('도시 정보가 있는 여행이 없어요.')
+            : Column(
+                children: [
+                  Center(
+                    child: SizedBox.square(
+                      dimension: 172,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          PieChart(
+                            PieChartData(
+                              centerSpaceRadius: 55,
+                              sectionsSpace: 2,
+                              startDegreeOffset: -90,
+                              sections: [
+                                for (final (i, name) in continents.indexed)
+                                  if (stats.distribution[name]! > 0)
+                                    PieChartSectionData(
+                                      value: stats.distribution[name]!
+                                          .toDouble(),
+                                      color: _colors[i],
+                                      radius: 26,
+                                      showTitle: false,
+                                    ),
+                              ],
+                            ),
+                            duration: Duration.zero,
+                          ),
+                          SizedBox(
+                            width: 90,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                '${stats.cityCount}개 도시',
+                                style: const TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w800,
+                                  color: _ink,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  for (final (i, name) in continents.indexed)
+                    if (name != '미분류' || stats.distribution[name]! > 0)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: Row(
+                          children: [
+                            Icon(Icons.circle, size: 11, color: _colors[i]),
+                            const SizedBox(width: 8),
+                            Expanded(child: Text(name)),
+                            Text(
+                              '${stats.distribution[name]}개 · ${stats.percent(name).toStringAsFixed(1)}%',
+                            ),
+                          ],
+                        ),
+                      ),
+                ],
+              ),
+      ),
+      _panel(
+        '가장 많이 방문한 국가',
+        stats.ranking.isEmpty
+            ? const Text('국가 정보가 있는 여행이 없어요.')
+            : Column(
+                children: [
+                  for (final country in stats.ranking.take(5))
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Column(
+                        children: [
+                          Row(
+                            children: [
+                              Text(
+                                '${country.rank}위  ',
+                                style: TextStyle(
+                                  color: _colors.first,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              Expanded(child: Text(country.name)),
+                              Text('${country.visits}회'),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          LinearProgressIndicator(
+                            value: country.visits / stats.ranking.first.visits,
+                            minHeight: 7,
+                            borderRadius: BorderRadius.circular(10),
+                            color: _colors.first,
+                            backgroundColor: const Color(0xFFE6EFEB),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+      ),
+    ],
+  );
+}
+
+class _AnnualChart extends StatefulWidget {
+  const _AnnualChart({required this.annual, required this.year});
+  final Map<int, int> annual;
+  final int? year;
+  @override
+  State<_AnnualChart> createState() => _AnnualChartState();
+}
+
+class _AnnualChartState extends State<_AnnualChart> {
+  int? selected;
+  @override
+  void didUpdateWidget(_AnnualChart oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.year != widget.year || oldWidget.annual != widget.annual) {
+      selected = null;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final annual = widget.annual;
+    final years = annual.keys.toList();
+    final step = (annual.values.reduce(math.max) / 4).ceilToDouble();
+    final focus = selected ?? widget.year;
+    const hidden = AxisTitles(sideTitles: SideTitles(showTitles: false));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          '전체 기간 · 출발 연도 기준 (회)',
+          style: TextStyle(color: Color(0xFF596F6B), fontSize: 12),
+        ),
+        const SizedBox(height: 14),
+        LayoutBuilder(
+          builder: (context, box) => SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: SizedBox(
+              height: 185,
+              width: math.max(box.maxWidth, 44.0 + years.length * 62),
+              child: BarChart(
+                BarChartData(
+                  minY: 0,
+                  maxY: step * 4,
+                  gridData: FlGridData(
+                    drawVerticalLine: false,
+                    horizontalInterval: step,
+                  ),
+                  borderData: FlBorderData(show: false),
+                  titlesData: FlTitlesData(
+                    topTitles: hidden,
+                    rightTitles: hidden,
+                    leftTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        reservedSize: 34,
+                        interval: step,
+                        getTitlesWidget: (v, _) => Text(
+                          '${v.toInt()}',
+                          style: const TextStyle(fontSize: 11),
+                        ),
+                      ),
+                    ),
+                    bottomTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        reservedSize: 27,
+                        getTitlesWidget: (v, _) => Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: Text(
+                            '${v.toInt()}',
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  barTouchData: BarTouchData(
+                    handleBuiltInTouches: false,
+                    touchCallback: (event, response) {
+                      final index = response?.spot?.touchedBarGroupIndex;
+                      if (event is FlTapUpEvent &&
+                          index != null &&
+                          index < years.length) {
+                        setState(() => selected = years[index]);
+                      }
+                    },
+                  ),
+                  barGroups: [
+                    for (final year in years)
+                      BarChartGroupData(
+                        x: year,
+                        barRods: [
+                          BarChartRodData(
+                            toY: annual[year]!.toDouble(),
+                            width: 26,
+                            color: focus == year ? _colors[1] : _colors.first,
+                            borderRadius: const BorderRadius.vertical(
+                              top: Radius.circular(6),
+                            ),
+                          ),
+                        ],
+                      ),
+                  ],
+                ),
+                duration: Duration.zero,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          focus == null
+              ? '막대를 누르면 여행 횟수를 볼 수 있어요.'
+              : '$focus년 · ${annual[focus]}회',
+          key: const ValueKey('annual-selection'),
+          style: const TextStyle(fontSize: 12, color: _ink),
+        ),
+      ],
+    );
+  }
+}

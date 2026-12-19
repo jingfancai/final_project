@@ -9,7 +9,7 @@
 
 기말에는 연결 화면 5개 이상과 실제 동작 화면 3개 이상을 확인한다. 화면 전환, 비동기 HTTP, Provider, 폼 검증 등 수업 기술의 적용 위치와 검증 결과를 정리한다.
 
-## 3단계 시스템 구조
+## 4단계 시스템 구조
 
 ```mermaid
 flowchart LR
@@ -23,6 +23,14 @@ flowchart LR
   A <--> R[Provider · TripStore]
   B <--> R
   R --> C
+  R --> Y[TripHistory · 시작한 여행과 출발 연도]
+  C --> Q[연도 선택]
+  Q --> S4[TripStatistics]
+  Y --> S4
+  Y --> BAR[fl_chart · 연도별 횟수]
+  S4 --> CARDS[숫자 카드와 국가 순위]
+  S4 --> PIE[fl_chart · 대륙별 도시 분포]
+  S4 --> M
   T --> R
   R <--> API[TripApi · TripRecord]
   API <--> J[로컬 json-server]
@@ -33,7 +41,6 @@ flowchart LR
   T --> P[PlaceInfo · 선택 좌표]
   B --> P
   P --> M[VisitedPlacesMap]
-  C --> M
   M --> F[Provider · TileFactory]
   F --> O[flutter_map · OpenStreetMap]
   M --> L[기본 세계 지도]
@@ -91,4 +98,32 @@ sequenceDiagram
   A-->>R: 위치와 첨부 자료 복원
 ```
 
-여행을 저장하면 서버의 여행 데이터에 위치가 남는다. 위치를 바꾸면 지도 카메라가 이동하고 날씨 카드는 새 요청만 구독한다. 여행 날짜는 현재 날씨 조회에 사용하지 않는다. 회고 지도와 통계는 여행 시작일과 삭제 여부를 확인하고 같은 도시의 여행을 묶는다. 국가만 선택하면 도시 수에 포함하지 않는다.
+여행을 저장하면 서버의 여행 데이터에 위치가 남는다. 위치를 바꾸면 지도 카메라가 이동하고 날씨 카드는 새 요청만 구독한다. 여행 날짜는 현재 날씨 조회에 사용하지 않는다. 회고 지도와 통계는 출발한 여행만 집계하고 같은 도시의 여행을 묶는다. 국가만 선택하면 도시 수에 포함하지 않는다.
+
+## 여행 통계 데이터 흐름
+
+```mermaid
+sequenceDiagram
+  participant UI as 목록과 통계 화면
+  participant S as TripStore
+  participant API as TripApi
+  participant DB as json-server
+  participant H as TripHistory
+  participant T as TripStatistics
+  UI->>S: 여행 변경 또는 앱 시작
+  S->>API: 저장 또는 재조회
+  API->>DB: POST, PUT, DELETE 또는 GET
+  alt 응답 확인
+    DB-->>API: 저장 결과 또는 여행 목록
+    API-->>S: 여행과 경유지
+    S->>H: 이전 집계 해제 후 시작한 여행 분류
+    H-->>UI: 전체 연도별 횟수
+    UI->>H: 전체 또는 출발 연도 선택
+    H->>T: 선택한 범위의 여행
+    T-->>UI: 횟수, 일수, 국가 순위, 대륙 비율, 지도 표식
+  else 연결 또는 저장 실패
+    S-->>UI: 기존 자료와 오류 안내
+  end
+```
+
+진행 중인 여행은 오늘까지만 센다. 여행별로 양 끝 날짜를 포함하고 겹친 날짜는 여행마다 계산한다. 국가 방문은 한 여행에 국가별 한 번, 도시 수는 선택 기간의 국가 코드와 도시 ID 조합별 한 번으로 센다.

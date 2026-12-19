@@ -8,32 +8,86 @@
 // C-7 AlertDialog · 방문 도시와 여행 목록 · P03 · P10
 // C-8 TravelMemoryDialog · 여행 추억 카드 · P02 · P06
 // C-9 FilledButton · 추억 카드 PNG 내보내기 · P03 · P09
+import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../trip_store.dart';
+import '../trip_statistics.dart';
+import '../statistics_charts.dart';
 import '../models.dart';
 import '../widgets.dart';
 import '../trip_insights.dart';
 import '../visited_places_map.dart';
 import '../travel_memory_card.dart';
 
-class ResultSheet extends StatelessWidget {
+class ResultSheet extends StatefulWidget {
   const ResultSheet({super.key, required this.items, required this.onSelect});
 
   final List<Item> items;
   final ValueChanged<Item> onSelect;
 
   @override
+  State<ResultSheet> createState() => _ResultSheetState();
+}
+
+class _ResultSheetState extends State<ResultSheet> {
+  int? _year;
+  TripHistory? _preview;
+  late final Timer _clock;
+  @override
+  void initState() {
+    super.initState();
+    var day = DateUtils.dateOnly(DateTime.now());
+    _clock = Timer.periodic(const Duration(minutes: 1), (_) {
+      final today = DateUtils.dateOnly(DateTime.now());
+      if (today != day) {
+        day = today;
+        setState(() => _preview = null);
+      }
+    });
+  }
+
+  @override
+  void didUpdateWidget(ResultSheet oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.items != widget.items) _preview = null;
+  }
+
+  @override
+  void dispose() {
+    _clock.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-
-    // STATE: 현재 여행 → 방문 도시/국가와 전체 여행 통계 카드
-    final summary = TripSummary(
-      items,
-      items.where((item) => item.favorite).map((item) => item.id).toSet(),
-      DateTime.now(),
-    );
-
-    final activeItems = items.where((item) => !item.deleted).toList();
-
+    final store = context.watch<TripStore?>();
+    final activeItems =
+        store?.items ?? widget.items.where((item) => !item.deleted).toList();
+    if (store != null && activeItems.isEmpty) {
+      if (store.loading) {
+        return const SizedBox(height: 240, child: LoadingView());
+      }
+      if (store.loadError != null) {
+        return SizedBox(
+          height: 280,
+          child: ErrorView(
+            message: store.loadError.toString(),
+            onRetry: store.reload,
+          ),
+        );
+      }
+    }
+    final history =
+        store?.history ??
+        (_preview ??= TripHistory(activeItems, DateTime.now()));
+    // An unavailable year resets the filter even if a reload brings it back.
+    if (_year != null && !history.annual.containsKey(_year)) {
+      _year = null;
+    }
+    final year = _year;
+    final stats = history.forYear(year);
     return SafeArea(
       child: ConstrainedBox(
         constraints: BoxConstraints(
@@ -64,50 +118,103 @@ class ResultSheet extends StatelessWidget {
                 const SizedBox(height: 8),
 
                 Text(
-                  '나의 여행 돌아보기',
+                  '나의 여행 통계',
                   style: text.headlineMedium?.copyWith(fontSize: 25),
                 ),
                 const SizedBox(height: 6),
-
-                const Text(
-                  '지금까지 기록한 여행의 순간들을 다시 만나 보세요.',
-                  style: TextStyle(color: Color(0xFF687775), fontSize: 13),
+                Text(
+                  '여행을 시작한 날부터 통계에 반영해요. 진행 중인 여행은 오늘까지의 일수만 계산해요.\n전체 일정 중 진행 ${history.ongoing}건 · 예정 ${history.upcoming}건',
+                  style: const TextStyle(
+                    color: Color(0xFF536E68),
+                    fontSize: 13,
+                  ),
                 ),
-                const SizedBox(height: 18),
-
-                // 여행 통계
+                if (history.unknown > 0)
+                  Text('날짜 미정 ${history.unknown}건은 제외했어요.'),
+                if (store?.loading == true) const LinearProgressIndicator(),
+                if (store != null &&
+                    (store.loadError != null || store.skippedRecords > 0))
+                  TextButton(
+                    onPressed: store.reload,
+                    child: Text(
+                      store.loadError != null
+                          ? '새로고침 실패 · 다시 시도'
+                          : '읽지 못한 여행 ${store.skippedRecords}건 · 다시 시도',
+                    ),
+                  ),
+                const SizedBox(height: 12),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      for (final option in <int?>[
+                        null,
+                        ...history.annual.keys.toList().reversed,
+                      ])
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: ChoiceChip(
+                            key: ValueKey('stats-year-$option'),
+                            label: Text(option == null ? '전체' : '$option년'),
+                            selected: year == option,
+                            selectedColor: const Color(0xFFCFE8E4),
+                            onSelected: (_) => setState(() => _year = option),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
                 Row(
                   children: [
                     Expanded(
                       child: _StatCard(
                         icon: Icons.luggage_outlined,
-                        number: '${summary.total}',
-                        label: '총 여행',
+                        number: '${stats.trips.length}',
+                        label: '총 여행 횟수',
                       ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: _StatCard(
                         icon: Icons.public,
-                        number: '${summary.visitedCountries}',
-                        label: '방문 국가',
+                        number: '${stats.ranking.length}',
+                        label: '방문 국가 수',
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _StatCard(
+                        icon: Icons.location_city_outlined,
+                        number: '${stats.cityCount}',
+                        label: '방문 도시 수',
                       ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: _StatCard(
-                        icon: Icons.location_city_outlined,
-                        number: '${summary.visitedCities}',
-                        label: '방문 도시 수',
+                        icon: Icons.calendar_today_outlined,
+                        number: '${stats.days}',
+                        label: '총 여행 일수',
                       ),
                     ),
                   ],
                 ),
-
+                StatisticsCharts(stats: stats, history: history, year: year),
                 const SizedBox(height: 20),
-
-                // C-6 P02 · P06
-                VisitedPlacesMap(items: activeItems),
+                if (stats.cityCount > stats.markers.length)
+                  Text(
+                    '위치 정보가 없는 도시 ${stats.cityCount - stats.markers.length}곳은 지도에서 제외했어요.',
+                  ),
+                VisitedPlacesMap(
+                  key: ValueKey(year),
+                  items: stats.trips,
+                  markers: stats.markers,
+                ),
                 const SizedBox(height: 20),
 
                 const Text(
@@ -135,7 +242,7 @@ class ResultSheet extends StatelessWidget {
                       borderRadius: BorderRadius.circular(14),
                       child: InkWell(
                         borderRadius: BorderRadius.circular(14),
-                        onTap: () => onSelect(item),
+                        onTap: () => widget.onSelect(item),
                         child: Padding(
                           padding: const EdgeInsets.all(9),
                           child: Row(
@@ -253,19 +360,22 @@ class _StatCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  number,
-                  style: const TextStyle(
-                    fontSize: 21,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF183B3A),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    number,
+                    style: const TextStyle(
+                      fontSize: 21,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF183B3A),
+                    ),
                   ),
                 ),
                 Text(
                   label,
                   style: const TextStyle(
-                    fontSize: 10,
-                    color: Color(0xFF687775),
+                    fontSize: 12,
+                    color: Color(0xFF536E68),
                   ),
                 ),
               ],

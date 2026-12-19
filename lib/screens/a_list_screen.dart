@@ -12,6 +12,7 @@
 // A-11 TripEditor · 여행 추가 · P05
 // A-13 LayoutBuilder + FilledButton · 여행 도구 모음 · P04 · P07
 // A-12 IconButton · 여행 새로고침 · P09
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../api.dart';
 import '../models.dart';
@@ -45,6 +46,7 @@ class ListScreen extends StatefulWidget {
 
 class _ListScreenState extends State<ListScreen> {
   late final TripStore _store;
+  late final Timer _dayCheck;
   late final bool _ownsStore;
   List<Item> get _items => _store.items;
   @override
@@ -54,6 +56,11 @@ class _ListScreenState extends State<ListScreen> {
     _ownsStore=shared==null;
     _store=shared??TripStore.preview(widget.load);
     if(_ownsStore) _store.reload();
+    var day = DateUtils.dateOnly(DateTime.now());
+    _dayCheck = Timer.periodic(const Duration(minutes: 1), (_) {
+      final today = DateUtils.dateOnly(DateTime.now());
+      if(day != today) setState(() => day = today);
+    });
   }
   final _searchController = TextEditingController();
   String _query = '';
@@ -66,6 +73,7 @@ class _ListScreenState extends State<ListScreen> {
 
   @override
   void dispose(){
+    _dayCheck.cancel();
     if(_ownsStore) _store.dispose();
     _searchController.dispose();
     super.dispose();
@@ -204,12 +212,12 @@ class _ListScreenState extends State<ListScreen> {
   Future<void> _recap() async {
     try {
       final items = _items;
-      if (!mounted || items.isEmpty) return;
+      if (!mounted) return;
       await showModalBottomSheet<void>(context: context, showDragHandle: true, isScrollControlled: true,
-        builder: (sheetContext) => ResultSheet(items: items, onSelect: (item) {
+        builder: (sheetContext) => ChangeNotifierProvider.value(value:_store,child:ResultSheet(items: items, onSelect: (item) {
           Navigator.of(sheetContext).pop();
           _open(item);
-        }));
+        })));
     } catch (_) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('여행 기록을 불러오지 못했어요.')));
     }
@@ -231,7 +239,8 @@ class _ListScreenState extends State<ListScreen> {
   });
 
   Widget _buildControls(List<Item> items, int resultCount) {
-    final summary = TripSummary(items, _favorites, DateTime.now());
+    final summary = _store.history;
+    final started = summary.forYear();
     return Padding(
       padding: const EdgeInsets.fromLTRB(22, 0, 22, 12),
       child: Column(
@@ -248,20 +257,21 @@ class _ListScreenState extends State<ListScreen> {
             spacing: 8,
             children: [
               // A-10 P01
-              Chip(label: Text('총 여행 ${summary.total}')),
-              Chip(label: Text('즐겨찾기 ${summary.favoriteCount}')),
+              Chip(label: Text('총 여행 ${started.trips.length}')),
+              if (items.length != started.trips.length) Chip(label: Text('전체 기록 ${items.length}')),
+              Chip(label: Text('즐겨찾기 ${_favorites.length}')),
               Chip(label: Text('예정 ${summary.upcoming}')),
               Chip(label: Text('진행 ${summary.ongoing}')),
-              Chip(label: Text('완료 ${summary.past}')),
+              Chip(label: Text('완료 ${summary.completed}')),
               if (summary.unknown > 0)
                 Chip(label: Text('날짜 미정 ${summary.unknown}')),
-              Chip(label: Text('여행일 합계 ${summary.days}일')),
-              Chip(label: Text('방문 국가 ${summary.visitedCountries}개')),
-              Chip(label: Text('방문 도시 수 ${summary.visitedCities}개')),
+              Chip(label: Text('여행일 합계 ${started.days}일')),
+              Chip(label: Text('방문 국가 ${started.ranking.length}개')),
+              Chip(label: Text('방문 도시 수 ${started.cityCount}개')),
             ],
           ),
           const Text(
-            '여행 기간 합계 · 방문 도시·국가는 시작한 여행만 중복 집계 제외 · 변경은 새로고침 시 초기화',
+            '출발한 여행부터 집계해요. 진행 중인 여행은 오늘까지 계산해요.',
             style: TextStyle(fontSize: 11, color: Color(0xFF687775)),
           ),
           const SizedBox(height: 14),
@@ -521,6 +531,8 @@ class _ListScreenState extends State<ListScreen> {
               ),
             ),
 
+            if(_store.skippedRecords>0)
+              SliverToBoxAdapter(child:TextButton(onPressed:_retry,child:Text('읽지 못한 여행 ${_store.skippedRecords}건 · 다시 시도'))),
             if(_store.saving || (_store.loading && _items.isNotEmpty))
               const SliverToBoxAdapter(child: LinearProgressIndicator()),
             if(_store.loadError!=null && _items.isNotEmpty)
