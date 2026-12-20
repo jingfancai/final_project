@@ -1,25 +1,46 @@
 # Travel Booklet v2
 
-연세대학교 응용모바일프로그래밍(GAI3008-01) 개인 기말 프로젝트입니다. 제출 기한은 2026년 12월 23일 23:59입니다. 중간 프로젝트를 옮긴 `294317c`에서 기존 화면과 데이터 구조를 이어갑니다.
+여행지를 고르는 순간부터 돌아온 뒤의 회고까지 한 여행에 모으는 Flutter 앱입니다. 홈에서 일정을 관리하고, 탐색에서 도시를 찾고, 발자취와 통계에서 다녀온 곳을 돌아봅니다. 연세대학교 응용모바일프로그래밍(GAI3008-01) 개인 기말 프로젝트입니다.
 
-## 1. 실행 방법
+[개발 목표](docs/goal.md) · [디자인](docs/design_guide.md) · [구조와 수업 기술](docs/architecture.md) · [검증 결과](docs/test_report.md) · [발표 자료 메모](docs/presentation_materials.md)
 
-Flutter 3.41 이상과 Node.js 18 이상이 필요합니다. 프로젝트의 Dart 조건은 `^3.10.0`이며 기존 잠금 파일은 Dart 3.13 이상을 요구합니다. 패키지 이름은 기존 import를 유지하기 위해 그대로 두었습니다.
+## 중간 결과물과 달라진 점
 
-첫 번째 터미널에서 로컬 여행 서버를 실행합니다.
+비교 기준은 중간 결과물을 옮긴 커밋 `294317c`입니다. 아래 v1과 v2는 개발 단계를 가리킵니다.
+
+| 항목 | v1 | v2 |
+|---|---|---|
+| 목적지 | 기본 도시 목록 | 한글·영문 정렬, 세계 검색과 좌표 선택 |
+| 지도와 날씨 | 정적 세계 지도 | 이동·확대 가능한 지도, 현지 날씨와 예보 |
+| 여행 관리 | 서버 조회 후 메모리에서 편집 | 여행과 첨부 자료를 서버에 저장하고 다시 조회 |
+| 사진 | 웹 선택, 여행당 5장 | 웹·iOS·Android 선택, 여행당 10장과 기록당 1장 |
+| 회고 | 방문 요약과 추억 카드 | 발자취와 연도별 차트, 국가 순위, 기존 추억 카드 |
+| 화면 이동 | 목록에서 대화상자와 시트 열기 | 네 탭과 공통 상세, 기기에 저장하는 테마 선택 |
+
+**기술 구성** · Flutter/Dart, Provider, http, json-server, shared_preferences, image_picker, flutter_map, latlong2, fl_chart를 사용합니다. 기본 여행지와 글꼴은 앱에 포함됩니다. 세계 검색·예보·지도에는 인터넷 연결이 필요합니다.
+
+## 1. 처음 실행하기
+
+Mac에서 사용한 Flutter 3.47.8과 서버 검사에 사용한 Node.js 24를 기준으로 안내합니다. Chrome과 npm도 필요합니다. Dart 선언은 `^3.10.0`이지만 저장소 잠금 파일의 SDK 조건은 3.13 이상입니다. 잠금 파일에는 현재 직접 의존성이 일부 빠져 있어 첫 `flutter pub get`에서 변경될 수 있습니다. 기존 import를 유지해 Dart 패키지 이름은 `mid_project_template`입니다.
+
+첫 번째 터미널에서 실행합니다. 이미 내려받았다면 프로젝트 루트에서 `cd mock_server` 후 설치와 실행만 진행하세요.
 
 ```bash
-cd mock_server
+git clone https://github.com/jingfancai/final_project.git
+cd final_project/mock_server
 npm ci
 npm start
 ```
 
-두 번째 터미널에서 앱을 실행합니다.
+서버를 켜 둔 채 두 번째 터미널을 **프로젝트 루트**에서 열고 실행합니다.
 
 ```bash
+curl -fsS http://127.0.0.1:3000/items
 flutter pub get
 flutter run -d chrome
 ```
+
+첫 요청에서 JSON 배열이 보이고 홈에 예시 여행이 나타나면 연결된 것입니다. 저장 후 새로고침해 변경이 남는지 확인하세요. 조회만 되고 쓰기가 403으로 실패하면 3000번 포트에 중간 프로젝트나 읽기 전용 서버가 떠 있는지 확인하세요. 충돌 시 서버는 `PORT=3001 npm start`, 앱은 `flutter run -d chrome --dart-define=API_BASE=http://127.0.0.1:3001`로 맞춥니다.
 
 웹은 localhost, Android 에뮬레이터는 10.0.2.2의 3000번 포트를 사용합니다. 다른 서버는 `--dart-define=API_BASE=<서버 주소>`로 지정합니다. 목록 상태는 `--dart-define=DEMO_STATE=loading`, `error`, `empty`로 확인할 수 있습니다.
 
@@ -95,13 +116,13 @@ AppShell에서 네 탭을 전환하고 B 상세 화면을 공통으로 사용합
 
 C 안의 추억 카드 미리보기는 `TravelMemoryDialog`입니다. 별도 페이지가 아니며 B의 카드 만들기 버튼에서도 같은 Dialog를 엽니다. 발자취에서 표식을 누르면 도시별 여행을 선택할 수 있습니다. C의 전체 여행 목록에서는 B로 들어갈 수 있습니다.
 
-### 구현 내용
+### 화면별 동작
 
 A는 Provider의 `TripStore`에서 목록을 받아 `LoadingView`, `ErrorView`, `EmptyView`를 나눠 표시합니다. `LayoutBuilder`에서 창 너비가 600dp 이상이면 격자를 사용합니다. 검색과 필터, 정렬은 홈 목록에 적용됩니다.
 
 B는 `TabBar`와 `TabBarView`로 정보와 기록을 구분했습니다. 계획 날짜는 `DatePicker`, 시간은 12시간 AM/PM `TimePicker`로 입력합니다. 미래 여행은 전체 여행 기간, 진행 중인 여행은 로컬 오늘부터 종료일까지 선택할 수 있습니다. 지난 날짜 계획의 내용은 바꿀 수 없지만 진행 중에는 완료 체크가 가능합니다. 종료 여행에서는 계획 영역을 숨깁니다.
 
-여행 기록은 시작된 여행에서만 추가·편집·삭제할 수 있습니다. 기록마다 독립 사진 한 장을 붙일 수 있고 상단 사진과 섞이지 않습니다. 상단 사진은 최대 다섯 장이며 썸네일과 스와이프로 바꿔 봅니다. 사진은 장당 10MB/60MP 제한을 확인한 뒤 긴 축 1920px 이하의 PNG로 변환합니다.
+여행 기록은 시작된 여행에서만 추가·편집·삭제할 수 있습니다. 기록마다 독립 사진 한 장을 붙일 수 있고 상단 사진과 섞이지 않습니다. 상단 사진은 최대 10장이며 썸네일과 스와이프로 바꿔 봅니다. 사진은 장당 10MB/60MP 제한을 확인한 뒤 긴 축 1920px 이하의 PNG로 변환합니다.
 
 여행지 추천은 세계 검색과 기본 도시 50개의 검색을 함께 제공합니다. 발자취에서 OpenStreetMap을 열고, 연결이 끊기면 앱에 포함된 세계 지도로 전환합니다. 통계에는 이미 시작한 유효한 여행만 방문 도시/국가로 집계합니다.
 
@@ -136,6 +157,20 @@ B는 `TabBar`와 `TabBarView`로 정보와 기록을 구분했습니다. 계획 
 
 `rg -n 'P09' lib`, `git log --oneline --grep='p09'`로 코드와 커밋을 찾을 수 있습니다. 발표자료의 번호도 여기에 맞춰 확인해야 합니다.
 
-## Phase 6 회귀 검사
+## 5. 테스트와 빌드
 
 프로젝트 루트에서 `bash tool/phase6.sh`를 실행한다. 서버 테스트와 Flutter 연동 검사는 임시 데이터로 진행한다. iOS 빌드에는 Xcode가 필요하다. [실행 결과와 미확인 항목](docs/test_report.md)을 확인한다.
+
+```bash
+node --test mock_server/test/*.js
+dart format --output=none --set-exit-if-changed lib test tool
+flutter analyze
+flutter test
+flutter test tool/server_integration_test.dart
+flutter build web
+flutter build ios --release --no-codesign
+```
+
+iOS 빌드는 Xcode가 설치된 Mac에서 실행합니다. 실기기 설치 시 Xcode의 Runner에서 본인 Team과 사용 가능한 Bundle Identifier를 선택하고 기기에서 개발자 모드를 허용하세요. 무서명 빌드만으로 기기에 설치할 수 없습니다. Android 에뮬레이터의 개발용 HTTP 설정은 디버그용입니다.
+
+Phase 6에서 Flutter 테스트 165건과 실서버 연동 1건을 통과했고 Web 및 iOS 무서명 빌드에 성공했습니다. 후속 정적 분석과 실기기 Release 검증은 [테스트 기록](docs/test_report.md)에서 구분합니다.
