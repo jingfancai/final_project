@@ -161,7 +161,7 @@ B는 `TabBar`와 `TabBarView`로 정보와 기록을 구분했습니다. 계획 
 
 ## 5. 테스트와 빌드
 
-설치 후 프로젝트 루트에서 아래 명령을 실행합니다. 한 번에 검사하려면 `bash tool/phase6.sh`를 사용하세요. 서버 테스트와 연동 검사는 임시 DB를 사용합니다.
+설치 후 프로젝트 루트에서 아래 명령을 실행합니다. 한 번에 검사하려면 `bash tool/phase6.sh`를 사용하세요. 서버 테스트와 연동 검사는 임시 DB를 사용합니다. [단계별 검증 결과와 미확인 항목](docs/test_report.md)을 참고하세요.
 
 ```bash
 node --test mock_server/test/*.js
