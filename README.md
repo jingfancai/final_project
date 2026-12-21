@@ -4,7 +4,11 @@
 
 **[최종 발표 영상 보기 · YouTube](https://youtu.be/sIUo3mR5G6k)**
 
-[개발 목표](docs/goal.md) · [디자인](docs/design_guide.md) · [구조와 수업 기술](docs/architecture.md) · [검증 결과](docs/test_report.md) · [발표 자료 메모](docs/presentation_materials.md)
+[개발 목표](docs/goal.md) · [확장 선택](docs/menu.md) · [진행 기록](docs/progress.md) · [제출 근거](docs/evidence.md) · [디자인](docs/design_guide.md) · [구조와 수업 기술](docs/architecture.md) · [검증 결과](docs/test_report.md) · [발표 자료 메모](docs/presentation_materials.md)
+
+## 수업용 선택 화면 비교
+
+홈의 설정 버튼 → 화면 설정 → 다크패턴 예시에서 ‘정직한 디자인 보기’를 켜고 끄세요. 두 화면에서 거절 버튼을 얼마나 쉽게 찾을 수 있는지 비교할 수 있습니다. 연습 선택은 화면을 닫으면 사라집니다. [제출 자료와 시연 순서](docs/evidence.md)를 함께 확인하세요.
 
 ## 중간 결과물과 달라진 점
 
