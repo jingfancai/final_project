@@ -2,6 +2,8 @@
 
 여행지를 고르는 순간부터 돌아온 뒤의 회고까지 한 여행에 모으는 Flutter 앱입니다. 홈에서 일정을 관리하고, 탐색에서 도시를 찾고, 발자취와 통계에서 다녀온 곳을 돌아봅니다. 연세대학교 응용모바일프로그래밍(GAI3008-01) 개인 기말 프로젝트입니다.
 
+**[최종 발표 영상 보기 · YouTube](https://youtu.be/sIUo3mR5G6k)**
+
 [개발 목표](docs/goal.md) · [디자인](docs/design_guide.md) · [구조와 수업 기술](docs/architecture.md) · [검증 결과](docs/test_report.md) · [발표 자료 메모](docs/presentation_materials.md)
 
 ## 중간 결과물과 달라진 점
@@ -46,7 +48,7 @@ flutter run -d chrome
 
 ## 사진으로 둘러보는 여행
 
-홈 상단의 + 버튼으로 여행을 추가합니다. 출발 전에는 남은 일수, 여행 중에는 상태를 표지에 표시합니다. 지난 여행은 두 열로 모아 봅니다. 탐색에서 장소를 누르면 좌표가 있는 곳의 지도와 현지 날씨를 보고 여행을 계획할 수 있습니다. 사진 카드의 + 버튼으로 바로 추가할 수도 있습니다.
+홈 상단의 + 버튼으로 여행을 추가합니다. 출발 전에는 남은 일수, 여행 중에는 상태를 표지에 표시합니다. 지난 여행은 기본 두 열로 모아 보고, 폭이 좁으면 한 열로 표시합니다. 탐색에서 장소를 누르면 좌표가 있는 곳의 지도와 현지 날씨를 보고 여행을 계획할 수 있습니다. 사진 카드의 + 버튼으로 바로 추가할 수도 있습니다.
 
 상세 화면의 표지를 누르면 사진을 확대할 수 있습니다. 추가·편집 창에서 선택한 사진은 저장할 때만 서버로 보냅니다. 취소하면 기존 사진이 유지됩니다. 상세 화면에서 직접 사진을 바꾸면 그때 저장됩니다. 예정 여행에는 사진을 추가할 수 없습니다.
 
@@ -118,7 +120,7 @@ C 안의 추억 카드 미리보기는 `TravelMemoryDialog`입니다. 별도 페
 
 ### 화면별 동작
 
-A는 Provider의 `TripStore`에서 목록을 받아 `LoadingView`, `ErrorView`, `EmptyView`를 나눠 표시합니다. `LayoutBuilder`에서 창 너비가 600dp 이상이면 격자를 사용합니다. 검색과 필터, 정렬은 홈 목록에 적용됩니다.
+A는 Provider의 `TripStore`에서 목록을 받아 `LoadingView`, `ErrorView`, `EmptyView`를 나눠 표시합니다. `LayoutBuilder`에서 홈 카드 영역의 폭에 따라 열 수를 조절합니다. 예정·진행 여행은 820dp 이상에서 두 열, 지난 여행은 244dp 미만에서 한 열로 표시합니다. 검색과 필터, 정렬은 홈 목록에 적용됩니다.
 
 B는 `TabBar`와 `TabBarView`로 정보와 기록을 구분했습니다. 계획 날짜는 `DatePicker`, 시간은 12시간 AM/PM `TimePicker`로 입력합니다. 미래 여행은 전체 여행 기간, 진행 중인 여행은 로컬 오늘부터 종료일까지 선택할 수 있습니다. 지난 날짜 계획의 내용은 바꿀 수 없지만 진행 중에는 완료 체크가 가능합니다. 종료 여행에서는 계획 영역을 숨깁니다.
 
@@ -159,7 +161,7 @@ B는 `TabBar`와 `TabBarView`로 정보와 기록을 구분했습니다. 계획 
 
 ## 5. 테스트와 빌드
 
-프로젝트 루트에서 `bash tool/phase6.sh`를 실행한다. 서버 테스트와 Flutter 연동 검사는 임시 데이터로 진행한다. iOS 빌드에는 Xcode가 필요하다. [실행 결과와 미확인 항목](docs/test_report.md)을 확인한다.
+설치 후 프로젝트 루트에서 아래 명령을 실행합니다. 한 번에 검사하려면 `bash tool/phase6.sh`를 사용하세요. 서버 테스트와 연동 검사는 임시 DB를 사용합니다. [단계별 검증 결과와 미확인 항목](docs/test_report.md)을 참고하세요.
 
 ```bash
 node --test mock_server/test/*.js
@@ -167,7 +169,7 @@ dart format --output=none --set-exit-if-changed lib test tool
 flutter analyze
 flutter test
 flutter test tool/server_integration_test.dart
-flutter build web
+flutter build web --release
 flutter build ios --release --no-codesign
 ```
 
