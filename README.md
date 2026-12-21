@@ -2,8 +2,6 @@
 
 여행지를 고르는 순간부터 돌아온 뒤의 회고까지 한 여행에 모으는 Flutter 앱입니다. 홈에서 일정을 관리하고, 탐색에서 도시를 찾고, 발자취와 통계에서 다녀온 곳을 돌아봅니다. 연세대학교 응용모바일프로그래밍(GAI3008-01) 개인 기말 프로젝트입니다.
 
-**[최종 발표 영상 보기 · YouTube](https://youtu.be/sIUo3mR5G6k)**
-
 [개발 목표](docs/goal.md) · [확장 선택](docs/menu.md) · [진행 기록](docs/progress.md) · [제출 근거](docs/evidence.md) · [디자인](docs/design_guide.md) · [구조와 수업 기술](docs/architecture.md) · [검증 결과](docs/test_report.md) · [발표 자료 메모](docs/presentation_materials.md)
 
 ## 수업용 선택 화면 비교
