@@ -199,7 +199,9 @@ class JournalCover extends StatelessWidget {
                 tooltip: item.favorite ? '즐겨찾기 해제' : '즐겨찾기 추가',
                 onPressed: onFavorite,
                 icon: AnimatedSwitcher(
-                  duration: Booklet.motion,
+                  duration: MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : Booklet.motion,
                   transitionBuilder: (child, animation) =>
                       ScaleTransition(scale: animation, child: child),
                   child: Icon(
