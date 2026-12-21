@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'choice_example.dart';
 
 class Appearance extends ChangeNotifier {
   static const key = 'appearance.mode';
@@ -223,6 +224,21 @@ Future<void> showAppearance(BuildContext context) => showModalBottomSheet<void>(
                       },
                     ),
                 ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            Card(
+              margin: EdgeInsets.zero,
+              child: ListTile(
+                leading: const Icon(Icons.compare_outlined),
+                title: const Text('다크패턴 예시'),
+                subtitle: const Text('잘못된 계층 구조'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const ChoiceExample(),
+                  ),
+                ),
               ),
             ),
             const SizedBox(height: 16),
