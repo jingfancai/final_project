@@ -307,6 +307,10 @@ class _TripPhotoGalleryState extends State<TripPhotoGallery> {
                       ? null
                       : () {
                           // STATE: 썸네일 선택 → 큰 사진과 선택 테두리 동기화.
+                          if (MediaQuery.disableAnimationsOf(context)) {
+                            _pages.jumpToPage(index);
+                            return;
+                          }
                           _pages.animateToPage(
                             index,
                             duration: const Duration(milliseconds: 220),
@@ -315,7 +319,9 @@ class _TripPhotoGalleryState extends State<TripPhotoGallery> {
                         },
                   borderRadius: BorderRadius.circular(12),
                   child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
+                    duration: MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero
+                        : const Duration(milliseconds: 200),
                     width: 80,
                     padding: const EdgeInsets.all(3),
                     decoration: BoxDecoration(

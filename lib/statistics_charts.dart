@@ -377,7 +377,9 @@ class _RegionsState extends State<_Regions> {
                     ? null
                     : () => select(active == name ? null : name),
                 child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 180),
+                  duration: MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : const Duration(milliseconds: 180),
                   padding: const EdgeInsets.symmetric(
                     vertical: 8,
                     horizontal: 6,

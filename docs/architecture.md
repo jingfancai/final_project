@@ -72,4 +72,4 @@ sequenceDiagram
 | 저장과 예외 | `lib/trip_record.dart`, `lib/trip_store.dart`, `lib/design.dart` | 손상된 행 격리, 실패한 변경 보류, 기기별 테마 복원 |
 | 통계 | `lib/trip_statistics.dart`, `lib/statistics_charts.dart`, `lib/screens/footprints.dart` | 같은 여행 자료에서 차트와 지도 생성 |
 
-위 표는 소스 기준의 적용 내역이다. 교수자의 기말 안내 원문이 없어 공식 배점이나 제출 요건 충족 여부는 판정하지 않았다.
+위 표는 소스 기준의 적용 내역이다. 기말 가이드 v2.2의 제출 항목별 확인 범위는 [발표 근거](evidence.md)에 정리했다.

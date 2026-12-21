@@ -118,7 +118,12 @@ class _AppShellState extends State<AppShell> {
                                       child: MouseRegion(
                                         cursor: SystemMouseCursors.click,
                                         child: AnimatedContainer(
-                                          duration: Booklet.motion,
+                                          duration:
+                                              MediaQuery.disableAnimationsOf(
+                                                context,
+                                              )
+                                              ? Duration.zero
+                                              : Booklet.motion,
                                           curve: Curves.easeOutCubic,
                                           height: 56,
                                           decoration: BoxDecoration(
